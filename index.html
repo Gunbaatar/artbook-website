@@ -1186,10 +1186,6 @@
             return photoAssets.find(p => p.id === photoId) || null;
         }
 
-        function getPhotoDisplayUrl(asset) {
-            return asset ? asset.url : '';
-        }
-
         function createPhotoAsset(file, customUrl) {
             return {
                 id: 'photo_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
@@ -1344,12 +1340,12 @@
             openEditorDirectFilePicker(target);
         }
 
-        // Урт эсвэл өргөний их тал >= 2000px ба <= 9000px байх нөхцөл
+        // Урт эсвэл өргөний их тал >= 2000px ба <= 9000px байх нөхцөл + зургийг урьдчилан decode хийх
         function validateImageDimensions(file) {
             return new Promise((resolve) => {
                 const url = URL.createObjectURL(file);
                 const img = new Image();
-                img.onload = function () {
+                img.onload = async function () {
                     const w = img.naturalWidth;
                     const h = img.naturalHeight;
                     const majorSide = Math.max(w, h);
@@ -1357,8 +1353,14 @@
 
                     if (!isValid) {
                         URL.revokeObjectURL(url);
+                        resolve({ valid: false, file, url: null, width: w, height: h });
+                        return;
                     }
-                    resolve({ valid: isValid, file, url, width: w, height: h });
+
+                    if (typeof img.decode === 'function') {
+                        try { await img.decode(); } catch (_) {}
+                    }
+                    resolve({ valid: true, file, url, width: w, height: h });
                 };
                 img.onerror = function () {
                     resolve({ valid: true, file, url, width: 0, height: 0 });
@@ -1474,7 +1476,7 @@
             photoAssets.forEach((asset, index) => {
                 html += `
                     <div class="relative group h-24 bg-white rounded-sm overflow-hidden border border-gray-200 shadow-sm">
-                        <img src="${getPhotoDisplayUrl(asset)}" decoding="async" class="w-full h-full object-cover">
+                        <img src="${asset.url}" decoding="async" class="w-full h-full object-cover">
                         <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
                             <button onclick="removeUploadedFile(${index})" type="button" class="text-white hover:text-red-400 p-1.5 bg-black/50 rounded-full" title="Устгах">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2036,6 +2038,8 @@
             return `
                 <div 
                     ${!isThumbnail ? `
+                        data-slot-side="${side}"
+                        data-slot-idx="${slotIdx}"
                         onclick="onSlotClick(${spreadIdx}, '${side}', ${slotIdx}, event)"
                         ondragover="onSlotDragOver(event)"
                         ondragleave="onSlotDragLeave(event)"
@@ -2067,7 +2071,7 @@
                     ` : ''}
                     ${photo ? `
                         <img 
-                            src="${getPhotoDisplayUrl(photo)}" 
+                            src="${photo.url}" 
                             decoding="async"
                             style="
                                 object-position: ${posX}% ${posY}%;
@@ -2278,7 +2282,7 @@
                     ondragend="onDragEnd(event)"
                     class="relative group h-20 bg-gray-100 rounded-sm overflow-hidden border border-gray-200 cursor-grab active:cursor-grabbing"
                 >
-                    <img src="${getPhotoDisplayUrl(asset)}" decoding="async" class="w-full h-full object-cover select-none">
+                    <img src="${asset.url}" decoding="async" class="w-full h-full object-cover select-none">
                     <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
                         <button onclick="removeEditorPhoto(${index})" type="button" class="text-white hover:text-red-400 p-1 bg-black/50 rounded-full" title="Устгах">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2419,6 +2423,49 @@
                     ${textBoxesHtml}
                 </div>
             `;
+        }
+
+        // Нэг хуудасны доторх 2 нүдийг бүхэл DOM-ийг дахин угсралгүй шууд шинэчлэх
+        function fastPatchSameSpreadSlots(spreadIdx, sideA, slotIdxA, sideB, slotIdxB) {
+            if (spreadIdx !== currentSpreadIdx) return false;
+            const surface = document.getElementById('spread-canvas-surface');
+            if (!surface) return false;
+
+            const patchOneSlot = (side, slotIdx) => {
+                const slotEl = surface.querySelector(`[data-slot-side="${side}"][data-slot-idx="${slotIdx}"]`);
+                const slotData = bookSpreads[spreadIdx]?.[side]?.slots?.[slotIdx];
+                if (!slotEl || !slotData) return false;
+
+                const photo = slotData.photoId ? getPhotoById(slotData.photoId) : null;
+                const posX = typeof slotData.posX === 'number' ? slotData.posX : 50;
+                const posY = typeof slotData.posY === 'number' ? slotData.posY : 50;
+                const zoomScale = (typeof slotData.zoom === 'number' ? slotData.zoom : 100) / 100;
+
+                let imgEl = slotEl.querySelector('img');
+                if (photo) {
+                    if (!imgEl) {
+                        slotEl.innerHTML = renderSlotHTML(spreadIdx, side, slotIdx, slotData, false);
+                        const freshEl = surface.querySelector(`[data-slot-side="${side}"][data-slot-idx="${slotIdx}"]`);
+                        if (freshEl && freshEl.parentNode) {
+                            freshEl.outerHTML = renderSlotHTML(spreadIdx, side, slotIdx, slotData, false);
+                        }
+                    } else {
+                        imgEl.src = photo.url;
+                        imgEl.style.objectPosition = `${posX}% ${posY}%`;
+                        imgEl.style.transform = `scale(${zoomScale})`;
+                        imgEl.style.transformOrigin = `${posX}% ${posY}%`;
+                        imgEl.setAttribute(
+                            'ondragstart',
+                            `onDragStartFromSlot(${spreadIdx}, '${side}', ${slotIdx}, '${photo.id}', event)`
+                        );
+                    }
+                }
+                return true;
+            };
+
+            const okA = patchOneSlot(sideA, slotIdxA);
+            const okB = patchOneSlot(sideB, slotIdxB);
+            return okA && okB;
         }
 
         function renderFilmstrip() {
@@ -2577,19 +2624,21 @@
             }
 
             if (dragState.type === 'slot') {
-                const srcSlot = bookSpreads[dragState.spreadIdx]?.[dragState.side]?.slots?.[dragState.slotIdx];
+                const srcSpreadIdx = dragState.spreadIdx;
+                const srcSide = dragState.side;
+                const srcSlotIdx = dragState.slotIdx;
+                const srcSlot = bookSpreads[srcSpreadIdx]?.[srcSide]?.slots?.[srcSlotIdx];
                 if (!srcSlot || srcSlot.type !== 'image') return;
 
                 if (
-                    dragState.spreadIdx === targetSpreadIdx &&
-                    dragState.side === targetSide &&
-                    dragState.slotIdx === targetSlotIdx
+                    srcSpreadIdx === targetSpreadIdx &&
+                    srcSide === targetSide &&
+                    srcSlotIdx === targetSlotIdx
                 ) {
                     dragState = null;
                     return;
                 }
 
-                // Зөвхөн 2 нүдний утгыг шууд сольж, хүнд reflowPhotosAcrossSpreads болон зүүн самбарыг дахин зурахгүй
                 const tempId = targetSlot.type === 'image' ? targetSlot.photoId : null;
                 const tempX = targetSlot.posX ?? 50;
                 const tempY = targetSlot.posY ?? 50;
@@ -2610,7 +2659,12 @@
                 activeSide = targetSide;
                 dragState = null;
 
-                renderMainSpreadStage();
+                // Нэг хуудасны доторх 2 нүд бол бүх хуудсыг дахин угсралгүй зөвхөн тэр 2 нүдийг шууд шинэчилнэ
+                if (srcSpreadIdx === targetSpreadIdx) {
+                    fastPatchSameSpreadSlots(targetSpreadIdx, srcSide, srcSlotIdx, targetSide, targetSlotIdx);
+                } else {
+                    renderMainSpreadStage();
+                }
                 renderFilmstrip();
             }
         }
