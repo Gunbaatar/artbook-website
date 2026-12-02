@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KidArt - ArtBook & Memory Book</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Marck+Script&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Inter', sans-serif; }
@@ -479,7 +480,13 @@
             </div>
 
             <div class="flex items-center space-x-2">
-                <button onclick="addCurrentBookToCart()" type="button" class="bg-[#927657] hover:bg-[#7d6347] text-white font-semibold text-xs px-5 py-2 rounded-sm shadow transition tracking-wider uppercase">
+                <button onclick="exportBookToPDF()" type="button" class="bg-[#1f2937] hover:bg-black text-white font-semibold text-xs px-4 py-2 rounded-sm shadow transition tracking-wider uppercase flex items-center space-x-1.5 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <span>Номын эх дуусгах</span>
+                </button>
+                <button onclick="addCurrentBookToCart()" type="button" class="bg-[#927657] hover:bg-[#7d6347] text-white font-semibold text-xs px-5 py-2 rounded-sm shadow transition tracking-wider uppercase cursor-pointer">
                     Сагсанд нэмэх
                 </button>
             </div>
@@ -649,6 +656,17 @@
         </div>
     </div>
 
+    <!-- PDF БЭЛТГЭЖ БУЙ ЯВЦЫН ЦОНХ -->
+    <div id="pdf-export-modal" style="display: none;" class="fixed inset-0 bg-black/60 z-[80] flex justify-center items-center p-4">
+        <div class="bg-white rounded-sm shadow-2xl w-full max-w-sm p-6 text-center space-y-4">
+            <div class="w-12 h-12 mx-auto rounded-full border-4 border-[#927657]/20 border-t-[#927657] animate-spin"></div>
+            <div>
+                <h4 class="text-sm font-bold text-gray-900 uppercase tracking-wider">Номын эх PDF бэлтгэж байна</h4>
+                <p id="pdf-export-status" class="text-xs text-gray-500 mt-1">Хуудсуудыг нэгтгэж байна...</p>
+            </div>
+        </div>
+    </div>
+
     <!-- ФАЙЛ ОРУУЛАХ МОДАЛ ЦОНХ -->
     <div id="upload-modal" style="display: none;" class="fixed inset-0 bg-black/50 z-[70] flex justify-center items-center p-4">
         <div class="bg-white rounded-sm shadow-2xl w-full max-w-4xl p-6 sm:p-8 relative max-h-[92vh] overflow-y-auto">
@@ -758,7 +776,7 @@
         // Нэг хуудасны 4 талаас авах бодит зай (см)
         const PAGE_MARGIN_CM = 1.5;
 
-        // Номын формат ба хэмжээний сонголтууд (LANDSCAPE max-width: 2000px)
+        // Номын формат ба хэмжээний сонголтууд
         const BOOK_FORMATS = [
             {
                 key: 'landscape',
@@ -820,7 +838,7 @@
         // Идэвхтэй зураг слот: { spreadIdx, side, slotIdx }
         let activeImageTarget = null;
 
-        // Редактороос шууд upload хийхэд зорилтот слот (байхгүй бол одоогийн идэвхтэй слот/тал)
+        // Редактороос шууд upload хийхэд зорилтот слот
         let pendingUploadTarget = null;
 
         // Идэвхтэй текст элемент: { spreadIdx, textId }
@@ -1056,7 +1074,6 @@
         }
 
         // Нэг хуудасны (зүүн эсвэл баруун хагасын) 4 талаас 1.5см зайг хувиар (%) тооцоолж буцаана.
-        // Хэвтээ чиглэлд нэг хавтан нь нийт дэлгэмэлийн тал (pageWcm / 2) тул 1.5см / (pageWcm / 2) = 3.0см / pageWcm.
         function getPageMarginPercent() {
             const sizeObj = getActiveSizeObj();
             const singlePaneWidthCm = Math.max(5, sizeObj.pageWcm / 2);
@@ -2425,7 +2442,6 @@
             `;
         }
 
-        // Нэг хуудасны доторх 2 нүдийг бүхэл DOM-ийг дахин угсралгүй шууд шинэчлэх
         function fastPatchSameSpreadSlots(spreadIdx, sideA, slotIdxA, sideB, slotIdxB) {
             if (spreadIdx !== currentSpreadIdx) return false;
             const surface = document.getElementById('spread-canvas-surface');
@@ -2659,7 +2675,6 @@
                 activeSide = targetSide;
                 dragState = null;
 
-                // Нэг хуудасны доторх 2 нүд бол бүх хуудсыг дахин угсралгүй зөвхөн тэр 2 нүдийг шууд шинэчилнэ
                 if (srcSpreadIdx === targetSpreadIdx) {
                     fastPatchSameSpreadSlots(targetSpreadIdx, srcSide, srcSlotIdx, targetSide, targetSlotIdx);
                 } else {
@@ -2692,6 +2707,387 @@
             } else {
                 reflowPhotosAcrossSpreads();
                 initEditorView();
+            }
+        }
+
+        // ==========================================
+        // НОМЫН ЭХ ДУУСГАХ — PDF ФАЙЛ БОЛГОН ТАТАХ
+        // ==========================================
+        function getLayoutSlotRects(layoutKey, box, gap) {
+            const { x, y, w, h } = box;
+            const halfW = (w - gap) / 2;
+            const halfH = (h - gap) / 2;
+
+            switch (layoutKey) {
+                case '2_2':
+                    return [
+                        { x, y, w: halfW, h },
+                        { x: x + halfW + gap, y, w: halfW, h }
+                    ];
+                case '3_2':
+                    return [
+                        { x, y, w: halfW, h },
+                        { x: x + halfW + gap, y, w: halfW, h: halfH },
+                        { x: x + halfW + gap, y: y + halfH + gap, w: halfW, h: halfH }
+                    ];
+                case '4_2':
+                    return [
+                        { x, y, w: halfW, h: halfH },
+                        { x, y: y + halfH + gap, w: halfW, h: halfH },
+                        { x: x + halfW + gap, y, w: halfW, h }
+                    ];
+                case '5_2': {
+                    const qW = (halfW - gap) / 2;
+                    return [
+                        { x, y, w: halfW, h },
+                        { x: x + halfW + gap, y, w: qW, h: halfH },
+                        { x: x + halfW + gap + qW + gap, y, w: qW, h: halfH },
+                        { x: x + halfW + gap, y: y + halfH + gap, w: halfW, h: halfH }
+                    ];
+                }
+                case '6_2': {
+                    const qW = (halfW - gap) / 2;
+                    return [
+                        { x, y, w: halfW, h },
+                        { x: x + halfW + gap, y, w: halfW, h: halfH },
+                        { x: x + halfW + gap, y: y + halfH + gap, w: qW, h: halfH },
+                        { x: x + halfW + gap + qW + gap, y: y + halfH + gap, w: qW, h: halfH }
+                    ];
+                }
+                case '7_2': {
+                    const col1W = (w - gap * 3) / 4;
+                    const col2W = col1W * 2 + gap;
+                    return [
+                        { x, y, w: col1W, h: halfH },
+                        { x: x + col1W + gap, y, w: col1W, h: halfH },
+                        { x: x + (col1W + gap) * 2, y, w: col2W, h: halfH },
+                        { x, y: y + halfH + gap, w: col2W, h: halfH },
+                        { x: x + col2W + gap, y: y + halfH + gap, w: col1W, h: halfH },
+                        { x: x + col2W + gap + col1W + gap, y: y + halfH + gap, w: col1W, h: halfH }
+                    ];
+                }
+                case '8_2':
+                case '9_2': {
+                    const leftW = ((w - gap) * 3) / 5;
+                    const rightW = ((w - gap) * 2) / 5;
+                    const topH = ((h - gap) * 3) / 5;
+                    const botH = ((h - gap) * 2) / 5;
+                    const botSubW = (leftW - gap) / 2;
+                    return [
+                        { x, y, w: leftW, h: topH },
+                        { x, y: y + topH + gap, w: botSubW, h: botH },
+                        { x: x + botSubW + gap, y: y + topH + gap, w: botSubW, h: botH },
+                        { x: x + leftW + gap, y, w: rightW, h }
+                    ];
+                }
+                case '10_2':
+                    return [
+                        { x, y, w: halfW, h: halfH },
+                        { x: x + halfW + gap, y, w: halfW, h: halfH },
+                        { x, y: y + halfH + gap, w: halfW, h: halfH },
+                        { x: x + halfW + gap, y: y + halfH + gap, w: halfW, h: halfH }
+                    ];
+                case '11_2': {
+                    const bigW = ((w - gap) * 2) / 3;
+                    const smallW = (w - gap) / 3;
+                    const rowH = (h - gap * 2) / 3;
+                    return [
+                        { x, y, w: bigW, h },
+                        { x: x + bigW + gap, y, w: smallW, h: rowH },
+                        { x: x + bigW + gap, y: y + rowH + gap, w: smallW, h: rowH },
+                        { x: x + bigW + gap, y: y + (rowH + gap) * 2, w: smallW, h: rowH }
+                    ];
+                }
+                case '1_2':
+                default:
+                    return [{ x, y, w, h }];
+            }
+        }
+
+        function loadHTMLImage(url) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => resolve(img);
+                img.onerror = () => resolve(null);
+                img.src = url;
+            });
+        }
+
+        function drawSlotToCanvas(ctx, rect, slot, imgEl) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(rect.x, rect.y, rect.w, rect.h);
+            ctx.clip();
+
+            ctx.fillStyle = '#111111';
+            ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+
+            if (imgEl && imgEl.naturalWidth > 0 && imgEl.naturalHeight > 0) {
+                const posX = (typeof slot.posX === 'number' ? slot.posX : 50) / 100;
+                const posY = (typeof slot.posY === 'number' ? slot.posY : 50) / 100;
+                const zoomScale = (typeof slot.zoom === 'number' ? slot.zoom : 100) / 100;
+
+                const imgRatio = imgEl.naturalWidth / imgEl.naturalHeight;
+                const slotRatio = rect.w / rect.h;
+
+                let baseW, baseH;
+                if (imgRatio > slotRatio) {
+                    baseH = rect.h;
+                    baseW = rect.h * imgRatio;
+                } else {
+                    baseW = rect.w;
+                    baseH = rect.w / imgRatio;
+                }
+
+                const drawW = baseW * zoomScale;
+                const drawH = baseH * zoomScale;
+                const drawX = rect.x + (rect.w - drawW) * posX;
+                const drawY = rect.y + (rect.h - drawH) * posY;
+
+                ctx.drawImage(imgEl, drawX, drawY, drawW, drawH);
+            }
+
+            ctx.restore();
+        }
+
+        function wrapCanvasText(ctx, text, maxWidth) {
+            const rawLines = String(text || '').split('\n');
+            const wrapped = [];
+
+            rawLines.forEach((rawLine) => {
+                if (!rawLine) {
+                    wrapped.push('');
+                    return;
+                }
+                const words = rawLine.split(' ');
+                let currentLine = '';
+
+                words.forEach((word) => {
+                    const testLine = currentLine ? `${currentLine} ${word}` : word;
+                    if (ctx.measureText(testLine).width <= maxWidth) {
+                        currentLine = testLine;
+                    } else {
+                        if (currentLine) wrapped.push(currentLine);
+                        if (ctx.measureText(word).width <= maxWidth) {
+                            currentLine = word;
+                        } else {
+                            let chunk = '';
+                            for (const ch of word) {
+                                if (ctx.measureText(chunk + ch).width > maxWidth && chunk) {
+                                    wrapped.push(chunk);
+                                    chunk = ch;
+                                } else {
+                                    chunk += ch;
+                                }
+                            }
+                            currentLine = chunk;
+                        }
+                    }
+                });
+
+                if (currentLine) wrapped.push(currentLine);
+            });
+
+            return wrapped;
+        }
+
+        async function renderSpreadToExportCanvas(spread, loadedImagesMap, canvasW, canvasH) {
+            const canvas = document.createElement('canvas');
+            canvas.width = canvasW;
+            canvas.height = canvasH;
+            const ctx = canvas.getContext('2d');
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+
+            // Цэвэр цагаан дэвсгэр
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvasW, canvasH);
+
+            const paneW = canvasW / 2;
+            const paneH = canvasH;
+            const { sidePct, topBottomPct } = getPageMarginPercent();
+            const marginX = paneW * (sidePct / 100);
+            const marginY = paneH * (topBottomPct / 100);
+            const stageEl = document.getElementById('spread-canvas-surface');
+            const stageWidth = stageEl ? Math.max(400, stageEl.getBoundingClientRect().width) : 1000;
+            const scaleRatio = canvasW / stageWidth;
+            const slotGap = Math.max(4, Math.round(8 * scaleRatio));
+
+            // 1. Зүүн болон баруун хуудасны зурагнууд
+            ['left', 'right'].forEach((side, sideIndex) => {
+                const pane = spread[side];
+                if (!pane || pane.blank) return;
+
+                const paneStartX = sideIndex === 0 ? 0 : paneW;
+                const innerBox = {
+                    x: paneStartX + marginX,
+                    y: marginY,
+                    w: paneW - marginX * 2,
+                    h: paneH - marginY * 2
+                };
+
+                const rects = getLayoutSlotRects(pane.layout, innerBox, slotGap);
+                rects.forEach((rect, idx) => {
+                    const slot = pane.slots?.[idx] || makeImageSlot(null);
+                    const imgEl = slot.photoId ? loadedImagesMap.get(slot.photoId) : null;
+                    drawSlotToCanvas(ctx, rect, slot, imgEl);
+                });
+            });
+
+            // 2. Нэмсэн геометрийн дүрсүүд (Rectangle, Ellipse)
+            (spread.shapes || []).forEach((sh) => {
+                const x = (sh.x / 100) * canvasW;
+                const y = (sh.y / 100) * canvasH;
+                const w = (sh.w / 100) * canvasW;
+                const h = (sh.h / 100) * canvasH;
+
+                ctx.save();
+                ctx.globalAlpha = typeof sh.opacity === 'number' ? sh.opacity : 0.25;
+                ctx.fillStyle = sh.color || '#927657';
+
+                if (sh.type === 'circle') {
+                    ctx.beginPath();
+                    ctx.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.fillRect(x, y, w, h);
+                }
+                ctx.restore();
+            });
+
+            // 3. Бичвэрүүд (Text boxes)
+            (spread.textBoxes || []).forEach((tb) => {
+                if (!tb.text || !tb.text.trim()) return;
+
+                const x = (tb.x / 100) * canvasW;
+                const y = (tb.y / 100) * canvasH;
+                const w = (tb.w / 100) * canvasW;
+                const h = (tb.h / 100) * canvasH;
+                const fontSizePx = Math.max(12, Math.round((tb.fontSize || 18) * scaleRatio));
+                const lineHeight = fontSizePx * 1.32;
+                const padX = 4 * scaleRatio;
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(x, y, w, h);
+                ctx.clip();
+
+                ctx.font = `${tb.bold ? '700' : '400'} ${fontSizePx}px ${tb.fontFamily || "'Inter', sans-serif"}`;
+                ctx.fillStyle = tb.color || '#111827';
+                ctx.textBaseline = 'top';
+
+                const align = tb.align || 'left';
+                ctx.textAlign = align;
+
+                const lines = wrapCanvasText(ctx, tb.text, Math.max(20, w - padX * 2));
+                const totalTextHeight = lines.length * lineHeight;
+                let startY = y + Math.max(2, (h - totalTextHeight) / 2);
+
+                lines.forEach((line) => {
+                    let drawX = x + padX;
+                    if (align === 'center') drawX = x + w / 2;
+                    else if (align === 'right') drawX = x + w - padX;
+
+                    ctx.fillText(line, drawX, startY);
+
+                    if (tb.underline && line.trim()) {
+                        const textW = ctx.measureText(line).width;
+                        let lineX = drawX;
+                        if (align === 'center') lineX = drawX - textW / 2;
+                        else if (align === 'right') lineX = drawX - textW;
+
+                        ctx.strokeStyle = tb.color || '#111827';
+                        ctx.lineWidth = Math.max(1, fontSizePx * 0.06);
+                        ctx.beginPath();
+                        ctx.moveTo(lineX, startY + fontSizePx * 1.05);
+                        ctx.lineTo(lineX + textW, startY + fontSizePx * 1.05);
+                        ctx.stroke();
+                    }
+
+                    startY += lineHeight;
+                });
+
+                ctx.restore();
+            });
+
+            return canvas;
+        }
+
+        async function exportBookToPDF() {
+            if (!bookSpreads || bookSpreads.length === 0) {
+                alert('Номын хуудас үүсээгүй байна.');
+                return;
+            }
+
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                alert('PDF үүсгэгч сан ачаалагдаж байна. Түр хүлээгээд дахин дарна уу.');
+                return;
+            }
+
+            const modal = document.getElementById('pdf-export-modal');
+            const statusEl = document.getElementById('pdf-export-status');
+            modal.style.display = 'flex';
+            statusEl.innerText = 'Зургуудыг бэлтгэж байна...';
+
+            await new Promise(r => requestAnimationFrame(r));
+
+            try {
+                if (document.fonts && document.fonts.ready) {
+                    try { await document.fonts.ready; } catch (_) {}
+                }
+
+                // Номонд орсон зургуудыг урьдчилан ачаалах
+                const loadedImagesMap = new Map();
+                for (const asset of photoAssets) {
+                    const imgEl = await loadHTMLImage(asset.url);
+                    if (imgEl) loadedImagesMap.set(asset.id, imgEl);
+                }
+
+                const sizeObj = getActiveSizeObj();
+                const pageWmm = sizeObj.pageWcm * 10;
+                const pageHmm = sizeObj.pageHcm * 10;
+
+                // Хэвлэлийн өндөр чанарын нягтаршил (~200 DPI)
+                const pxPerCm = 80;
+                const canvasW = Math.round(sizeObj.pageWcm * pxPerCm);
+                const canvasH = Math.round(sizeObj.pageHcm * pxPerCm);
+
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({
+                    orientation: pageWmm >= pageHmm ? 'landscape' : 'portrait',
+                    unit: 'mm',
+                    format: [pageWmm, pageHmm],
+                    compress: true
+                });
+
+                for (let i = 0; i < bookSpreads.length; i++) {
+                    statusEl.innerText = `${i + 1} / ${bookSpreads.length} дэлгэмэл хуудас бэлтгэж байна...`;
+                    await new Promise(r => requestAnimationFrame(r));
+
+                    if (i > 0) {
+                        pdf.addPage([pageWmm, pageHmm], pageWmm >= pageHmm ? 'landscape' : 'portrait');
+                    }
+
+                    const spreadCanvas = await renderSpreadToExportCanvas(
+                        bookSpreads[i],
+                        loadedImagesMap,
+                        canvasW,
+                        canvasH
+                    );
+                    const imgData = spreadCanvas.toDataURL('image/jpeg', 0.94);
+                    pdf.addImage(imgData, 'JPEG', 0, 0, pageWmm, pageHmm, undefined, 'FAST');
+                }
+
+                statusEl.innerText = 'PDF файл татагдаж байна...';
+                const cleanTitle = (selectedCurrentProduct || 'Memory_Book').replace(/\s+/g, '_');
+                const dateStamp = new Date().toISOString().slice(0, 10);
+                pdf.save(`KidArt_${cleanTitle}_${selectedBookFormat}_${dateStamp}.pdf`);
+            } catch (err) {
+                console.error(err);
+                alert('PDF файл үүсгэх үед алдаа гарлаа. Дахин оролдоно уу.');
+            } finally {
+                modal.style.display = 'none';
             }
         }
 
