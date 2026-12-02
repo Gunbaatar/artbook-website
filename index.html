@@ -754,6 +754,7 @@
         // Зургийн пикселийн хязгаар: урт/өргөний их тал >= 2000px ба <= 9000px
         const MIN_MAJOR_SIDE_PX = 2000;
         const MAX_MAJOR_SIDE_PX = 9000;
+        const PREVIEW_MAX_SIDE_PX = 1400;
 
         // Нэг хуудасны 4 талаас авах бодит зай (см)
         const PAGE_MARGIN_CM = 1.5;
@@ -805,7 +806,7 @@
             square: 0
         };
 
-        // Зургийн сан: { id, file, url }
+        // Зургийн сан: { id, file, url, previewUrl }
         let photoAssets = [];
 
         // Дэлгэмэл хуудасны өгөгдөл
@@ -1055,8 +1056,6 @@
             return `${cfg.title} • ${sizeObj.label}`;
         }
 
-        // Нэг хуудасны (зүүн эсвэл баруун хагасын) 4 талаас 1.5см зайг хувиар (%) тооцоолж буцаана.
-        // Хэвтээ чиглэлд нэг хавтан нь нийт дэлгэмэлийн тал (pageWcm / 2) тул 1.5см / (pageWcm / 2) = 3.0см / pageWcm.
         function getPageMarginPercent() {
             const sizeObj = getActiveSizeObj();
             const singlePaneWidthCm = Math.max(5, sizeObj.pageWcm / 2);
@@ -1186,11 +1185,39 @@
             return photoAssets.find(p => p.id === photoId) || null;
         }
 
-        function createPhotoAsset(file, customUrl) {
+        function getPhotoDisplayUrl(asset) {
+            if (!asset) return '';
+            return asset.previewUrl || asset.url;
+        }
+
+        function buildLightweightPreviewUrl(imgEl, width, height, fallbackUrl) {
+            const majorSide = Math.max(width || 0, height || 0);
+            if (!majorSide || majorSide <= PREVIEW_MAX_SIDE_PX) {
+                return fallbackUrl;
+            }
+            try {
+                const scale = PREVIEW_MAX_SIDE_PX / majorSide;
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round(width * scale));
+                canvas.height = Math.max(1, Math.round(height * scale));
+                const ctx = canvas.getContext('2d', { alpha: false });
+                if (!ctx) return fallbackUrl;
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'medium';
+                ctx.drawImage(imgEl, 0, 0, canvas.width, canvas.height);
+                return canvas.toDataURL('image/jpeg', 0.82);
+            } catch (_) {
+                return fallbackUrl;
+            }
+        }
+
+        function createPhotoAsset(file, customUrl, previewUrl) {
+            const originalUrl = customUrl || URL.createObjectURL(file);
             return {
                 id: 'photo_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
                 file: file,
-                url: customUrl || URL.createObjectURL(file)
+                url: originalUrl,
+                previewUrl: previewUrl || originalUrl
             };
         }
 
@@ -1340,7 +1367,7 @@
             openEditorDirectFilePicker(target);
         }
 
-        // Урт эсвэл өргөний их тал >= 2000px ба <= 9000px байх нөхцөл
+        // Урт эсвэл өргөний их тал >= 2000px ба <= 9000px байх нөхцөл + хурдан preview үүсгэх
         function validateImageDimensions(file) {
             return new Promise((resolve) => {
                 const url = URL.createObjectURL(file);
@@ -1353,11 +1380,15 @@
 
                     if (!isValid) {
                         URL.revokeObjectURL(url);
+                        resolve({ valid: false, file, url: null, previewUrl: null, width: w, height: h });
+                        return;
                     }
-                    resolve({ valid: isValid, file, url, width: w, height: h });
+
+                    const previewUrl = buildLightweightPreviewUrl(img, w, h, url);
+                    resolve({ valid: true, file, url, previewUrl, width: w, height: h });
                 };
                 img.onerror = function () {
-                    resolve({ valid: true, file, url, width: 0, height: 0 });
+                    resolve({ valid: true, file, url, previewUrl: url, width: 0, height: 0 });
                 };
                 img.src = url;
             });
@@ -1370,7 +1401,7 @@
             for (let i = 0; i < files.length; i++) {
                 const res = await validateImageDimensions(files[i]);
                 if (res.valid) {
-                    const asset = createPhotoAsset(res.file, res.url);
+                    const asset = createPhotoAsset(res.file, res.url, res.previewUrl);
                     photoAssets.push(asset);
                     validAssets.push(asset);
                 } else {
@@ -1437,7 +1468,7 @@
                 document.getElementById('upload-progress-text').innerText = `${i + 1} / ${files.length} зураг шалгаж байна...`;
                 const res = await validateImageDimensions(files[i]);
                 if (res.valid) {
-                    photoAssets.push(createPhotoAsset(res.file, res.url));
+                    photoAssets.push(createPhotoAsset(res.file, res.url, res.previewUrl));
                 } else {
                     invalidMessages.push(`• ${res.file.name} (${res.width} × ${res.height} px)`);
                 }
@@ -1470,7 +1501,7 @@
             photoAssets.forEach((asset, index) => {
                 html += `
                     <div class="relative group h-24 bg-white rounded-sm overflow-hidden border border-gray-200 shadow-sm">
-                        <img src="${asset.url}" class="w-full h-full object-cover">
+                        <img src="${getPhotoDisplayUrl(asset)}" decoding="async" class="w-full h-full object-cover">
                         <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
                             <button onclick="removeUploadedFile(${index})" type="button" class="text-white hover:text-red-400 p-1.5 bg-black/50 rounded-full" title="Устгах">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2063,7 +2094,8 @@
                     ` : ''}
                     ${photo ? `
                         <img 
-                            src="${photo.url}" 
+                            src="${getPhotoDisplayUrl(photo)}" 
+                            decoding="async"
                             style="
                                 object-position: ${posX}% ${posY}%;
                                 transform: scale(${zoomScale});
@@ -2273,7 +2305,7 @@
                     ondragend="onDragEnd(event)"
                     class="relative group h-20 bg-gray-100 rounded-sm overflow-hidden border border-gray-200 cursor-grab active:cursor-grabbing"
                 >
-                    <img src="${asset.url}" class="w-full h-full object-cover select-none">
+                    <img src="${getPhotoDisplayUrl(asset)}" decoding="async" class="w-full h-full object-cover select-none">
                     <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
                         <button onclick="removeEditorPhoto(${index})" type="button" class="text-white hover:text-red-400 p-1 bg-black/50 rounded-full" title="Устгах">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2563,7 +2595,15 @@
                 targetSlot.posX = 50;
                 targetSlot.posY = 50;
                 targetSlot.zoom = 100;
-            } else if (dragState.type === 'slot') {
+                activeImageTarget = { spreadIdx: targetSpreadIdx, side: targetSide, slotIdx: targetSlotIdx };
+                activeSide = targetSide;
+                dragState = null;
+                reflowPhotosAcrossSpreads();
+                renderAllStudioViews();
+                return;
+            }
+
+            if (dragState.type === 'slot') {
                 const srcSlot = bookSpreads[dragState.spreadIdx]?.[dragState.side]?.slots?.[dragState.slotIdx];
                 if (!srcSlot || srcSlot.type !== 'image') return;
 
@@ -2576,6 +2616,7 @@
                     return;
                 }
 
+                // Зөвхөн 2 нүдний утгыг шууд сольж, хүнд reflowPhotosAcrossSpreads болон зүүн самбарыг дахин зурахгүй
                 const tempId = targetSlot.type === 'image' ? targetSlot.photoId : null;
                 const tempX = targetSlot.posX ?? 50;
                 const tempY = targetSlot.posY ?? 50;
@@ -2591,13 +2632,14 @@
                 srcSlot.posX = tempX;
                 srcSlot.posY = tempY;
                 srcSlot.zoom = tempZ;
-            }
 
-            activeImageTarget = { spreadIdx: targetSpreadIdx, side: targetSide, slotIdx: targetSlotIdx };
-            activeSide = targetSide;
-            dragState = null;
-            reflowPhotosAcrossSpreads();
-            renderAllStudioViews();
+                activeImageTarget = { spreadIdx: targetSpreadIdx, side: targetSide, slotIdx: targetSlotIdx };
+                activeSide = targetSide;
+                dragState = null;
+
+                renderMainSpreadStage();
+                renderFilmstrip();
+            }
         }
 
         function removeEditorPhoto(index) {
