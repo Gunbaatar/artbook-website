@@ -3045,23 +3045,29 @@
                 }
 
                 const sizeObj = getActiveSizeObj();
-                const pageWmm = sizeObj.pageWcm * 10;
-                const pageHmm = sizeObj.pageHcm * 10;
-                const isLandscape = pageWmm >= pageHmm;
-                const orientation = isLandscape ? 'landscape' : 'portrait';
-                // jsPDF нь format-ийг [богино тал, урт тал] хэлбэрээр авч orientation-оор эргүүлдэг тул яг бодит хэвтээ/босоо хэмжээгээ хадгална
-                const pdfFormat = [Math.min(pageWmm, pageHmm), Math.max(pageWmm, pageHmm)];
+                let wCm = sizeObj.pageWcm;
+                let hCm = sizeObj.pageHcm;
+
+                // Хөндлөн (landscape) сонгосон үед өргөн нь заавал өндрөөс их байлгана
+                if (selectedBookFormat === 'landscape' && wCm < hCm) {
+                    [wCm, hCm] = [hCm, wCm];
+                }
+
+                // Дэлгэмэл хуудасны нийт өргөн (зүүн + баруун хуудас) ба өндөр (мм)
+                const pageWmm = wCm * 10;
+                const pageHmm = hCm * 10;
+                const orientation = pageWmm >= pageHmm ? 'landscape' : 'portrait';
 
                 // Хэвлэлийн өндөр чанарын нягтаршил (~200 DPI)
                 const pxPerCm = 80;
-                const canvasW = Math.round(sizeObj.pageWcm * pxPerCm);
-                const canvasH = Math.round(sizeObj.pageHcm * pxPerCm);
+                const canvasW = Math.round(wCm * pxPerCm);
+                const canvasH = Math.round(hCm * pxPerCm);
 
                 const { jsPDF } = window.jspdf;
                 const pdf = new jsPDF({
                     orientation: orientation,
                     unit: 'mm',
-                    format: pdfFormat,
+                    format: [pageWmm, pageHmm],
                     compress: true
                 });
 
@@ -3070,7 +3076,7 @@
                     await new Promise(r => requestAnimationFrame(r));
 
                     if (i > 0) {
-                        pdf.addPage(pdfFormat, orientation);
+                        pdf.addPage([pageWmm, pageHmm], orientation);
                     }
 
                     const spreadCanvas = await renderSpreadToExportCanvas(
