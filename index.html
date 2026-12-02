@@ -754,7 +754,6 @@
         // Зургийн пикселийн хязгаар: урт/өргөний их тал >= 2000px ба <= 9000px
         const MIN_MAJOR_SIDE_PX = 2000;
         const MAX_MAJOR_SIDE_PX = 9000;
-        const PREVIEW_MAX_SIDE_PX = 1400;
 
         // Нэг хуудасны 4 талаас авах бодит зай (см)
         const PAGE_MARGIN_CM = 1.5;
@@ -806,7 +805,7 @@
             square: 0
         };
 
-        // Зургийн сан: { id, file, url, previewUrl }
+        // Зургийн сан: { id, file, url }
         let photoAssets = [];
 
         // Дэлгэмэл хуудасны өгөгдөл
@@ -1056,6 +1055,8 @@
             return `${cfg.title} • ${sizeObj.label}`;
         }
 
+        // Нэг хуудасны (зүүн эсвэл баруун хагасын) 4 талаас 1.5см зайг хувиар (%) тооцоолж буцаана.
+        // Хэвтээ чиглэлд нэг хавтан нь нийт дэлгэмэлийн тал (pageWcm / 2) тул 1.5см / (pageWcm / 2) = 3.0см / pageWcm.
         function getPageMarginPercent() {
             const sizeObj = getActiveSizeObj();
             const singlePaneWidthCm = Math.max(5, sizeObj.pageWcm / 2);
@@ -1186,38 +1187,14 @@
         }
 
         function getPhotoDisplayUrl(asset) {
-            if (!asset) return '';
-            return asset.previewUrl || asset.url;
+            return asset ? asset.url : '';
         }
 
-        function buildLightweightPreviewUrl(imgEl, width, height, fallbackUrl) {
-            const majorSide = Math.max(width || 0, height || 0);
-            if (!majorSide || majorSide <= PREVIEW_MAX_SIDE_PX) {
-                return fallbackUrl;
-            }
-            try {
-                const scale = PREVIEW_MAX_SIDE_PX / majorSide;
-                const canvas = document.createElement('canvas');
-                canvas.width = Math.max(1, Math.round(width * scale));
-                canvas.height = Math.max(1, Math.round(height * scale));
-                const ctx = canvas.getContext('2d', { alpha: false });
-                if (!ctx) return fallbackUrl;
-                ctx.imageSmoothingEnabled = true;
-                ctx.imageSmoothingQuality = 'medium';
-                ctx.drawImage(imgEl, 0, 0, canvas.width, canvas.height);
-                return canvas.toDataURL('image/jpeg', 0.82);
-            } catch (_) {
-                return fallbackUrl;
-            }
-        }
-
-        function createPhotoAsset(file, customUrl, previewUrl) {
-            const originalUrl = customUrl || URL.createObjectURL(file);
+        function createPhotoAsset(file, customUrl) {
             return {
                 id: 'photo_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
                 file: file,
-                url: originalUrl,
-                previewUrl: previewUrl || originalUrl
+                url: customUrl || URL.createObjectURL(file)
             };
         }
 
@@ -1367,7 +1344,7 @@
             openEditorDirectFilePicker(target);
         }
 
-        // Урт эсвэл өргөний их тал >= 2000px ба <= 9000px байх нөхцөл + хурдан preview үүсгэх
+        // Урт эсвэл өргөний их тал >= 2000px ба <= 9000px байх нөхцөл
         function validateImageDimensions(file) {
             return new Promise((resolve) => {
                 const url = URL.createObjectURL(file);
@@ -1380,15 +1357,11 @@
 
                     if (!isValid) {
                         URL.revokeObjectURL(url);
-                        resolve({ valid: false, file, url: null, previewUrl: null, width: w, height: h });
-                        return;
                     }
-
-                    const previewUrl = buildLightweightPreviewUrl(img, w, h, url);
-                    resolve({ valid: true, file, url, previewUrl, width: w, height: h });
+                    resolve({ valid: isValid, file, url, width: w, height: h });
                 };
                 img.onerror = function () {
-                    resolve({ valid: true, file, url, previewUrl: url, width: 0, height: 0 });
+                    resolve({ valid: true, file, url, width: 0, height: 0 });
                 };
                 img.src = url;
             });
@@ -1401,7 +1374,7 @@
             for (let i = 0; i < files.length; i++) {
                 const res = await validateImageDimensions(files[i]);
                 if (res.valid) {
-                    const asset = createPhotoAsset(res.file, res.url, res.previewUrl);
+                    const asset = createPhotoAsset(res.file, res.url);
                     photoAssets.push(asset);
                     validAssets.push(asset);
                 } else {
@@ -1468,7 +1441,7 @@
                 document.getElementById('upload-progress-text').innerText = `${i + 1} / ${files.length} зураг шалгаж байна...`;
                 const res = await validateImageDimensions(files[i]);
                 if (res.valid) {
-                    photoAssets.push(createPhotoAsset(res.file, res.url, res.previewUrl));
+                    photoAssets.push(createPhotoAsset(res.file, res.url));
                 } else {
                     invalidMessages.push(`• ${res.file.name} (${res.width} × ${res.height} px)`);
                 }
