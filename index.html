@@ -2112,9 +2112,10 @@ thumbSpreadStyle: 'aspect-ratio: 2 / 1; width: 92px;',
             }
 
             const s = pane.slots;
-            const gapClass = isThumbnail ? 'gap-[2px]' : 'gap-[8px]';
-            const { sidePct, topBottomPct } = getPageMarginPercent();
-            const marginStyle = `box-sizing: border-box; padding: ${topBottomPct.toFixed(2)}% ${sidePct.toFixed(2)}%;`;
+const gapClass = isThumbnail ? 'gap-[2px]' : 'gap-[8px]';
+const { sidePct, topBottomPct } = getPageMarginPercent();
+const bottomPct = Math.min(26, topBottomPct + 0.5);
+const marginStyle = `box-sizing: border-box; padding-top: ${topBottomPct.toFixed(2)}%; padding-bottom: ${bottomPct.toFixed(2)}%; padding-left: ${sidePct.toFixed(2)}%; padding-right: ${sidePct.toFixed(2)}%;`;
 
             let innerGrid = '';
             switch (pane.layout) {
@@ -2153,10 +2154,10 @@ thumbSpreadStyle: 'aspect-ratio: 2 / 1; width: 92px;',
             }
 
             return `
-                <div class="w-full h-full bg-white" style="${marginStyle}">
-                    ${innerGrid}
-                </div>
-            `;
+    <div class="w-full h-full bg-white overflow-hidden" style="${marginStyle}">
+        ${innerGrid}
+    </div>
+`;
         }
 
         function renderSidebarLayouts() {
