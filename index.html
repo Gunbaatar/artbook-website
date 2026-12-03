@@ -795,8 +795,8 @@
                 title: 'PORTRAIT',
                 subtitle: 'БОСОО ХЭЛБЭР',
                 boxClass: 'w-32 h-44',
-                mainSpreadStyle: 'aspect-ratio: 6 / 4; width: 100%; max-width: 1120px; max-height: calc(100vh - 280px);',
-                thumbSpreadStyle: 'aspect-ratio: 6 / 4; width: 84px;',
+                mainSpreadStyle: 'aspect-ratio: 7 / 5; width: 100%; max-width: 920px; max-height: calc(100vh - 260px);',
+thumbSpreadStyle: 'aspect-ratio: 7 / 5; width: 78px;',
                 sizes: [
                     { label: 'A3 хэмжээ ( 29.7 × 42см )', singleWcm: 29.7, singleHcm: 42 },
                     { label: 'A4 хэмжээ ( 21 × 29.7см )', singleWcm: 21, singleHcm: 29.7 }
@@ -807,8 +807,8 @@
                 title: 'SQUARE',
                 subtitle: 'ДӨРВӨЛЖИН ХЭЛБЭР',
                 boxClass: 'w-36 h-36',
-                mainSpreadStyle: 'aspect-ratio: 2 / 1; width: 100%; max-width: 1240px; max-height: calc(100vh - 280px);',
-                thumbSpreadStyle: 'aspect-ratio: 2 / 1; width: 96px;',
+                mainSpreadStyle: 'aspect-ratio: 2 / 1; width: 100%; max-width: 1120px; max-height: calc(100vh - 260px);',
+thumbSpreadStyle: 'aspect-ratio: 2 / 1; width: 92px;',
                 sizes: [
                     { label: 'Том хэмжээ ( 29 × 29см )', singleWcm: 29, singleHcm: 29 },
                     { label: 'Жижиг хэмжээ ( 20 × 20см )', singleWcm: 20, singleHcm: 20 }
@@ -3132,54 +3132,80 @@ function renderSidebarLayouts() {
                     if (imgEl) loadedImagesMap.set(asset.id, imgEl);
                 }
 
-                const sizeObj = getActiveSizeObj();
-                // Дэлгэмэл хуудас = зүүн + баруун 2 хуудас
-                let spreadWcm = sizeObj.singleWcm * 2;
-                let spreadHcm = sizeObj.singleHcm;
+               const sizeObj = getActiveSizeObj();
 
-                // Хөндлөн (landscape) ном үед өргөн нь заавал өндрөөс их байна
-                if (selectedBookFormat === 'landscape' && spreadWcm < spreadHcm) {
-                    [spreadWcm, spreadHcm] = [spreadHcm, spreadWcm];
-                }
+// Хөндлөн (landscape) бол дэлгэмэл (2 нүүр зэрэг) хөндлөн PDF
+// Босоо (portrait) болон Дөрвөлжин (square) бол 1 нүүрээр нь яг хэлбэрээр нь PDF болгоно
+const isSinglePageExport = selectedBookFormat === 'portrait' || selectedBookFormat === 'square';
 
-                const pageWmm = spreadWcm * 10;
-                const pageHmm = spreadHcm * 10;
-                const orientation = pageWmm >= pageHmm ? 'landscape' : 'portrait';
+let exportWcm = isSinglePageExport ? sizeObj.singleWcm : sizeObj.singleWcm * 2;
+let exportHcm = sizeObj.singleHcm;
 
-                const pxPerCm = 80;
-                const canvasW = Math.round(spreadWcm * pxPerCm);
-                const canvasH = Math.round(spreadHcm * pxPerCm);
+if (selectedBookFormat === 'landscape' && exportWcm < exportHcm) {
+    [exportWcm, exportHcm] = [exportHcm, exportWcm];
+}
 
-                const { jsPDF } = window.jspdf;
-                const pdf = new jsPDF({
-                    orientation: orientation,
-                    unit: 'mm',
-                    format: [pageWmm, pageHmm],
-                    compress: true
-                });
+const pageWmm = exportWcm * 10;
+const pageHmm = exportHcm * 10;
+const orientation = pageWmm > pageHmm ? 'landscape' : 'portrait';
 
-                for (let i = 0; i < bookSpreads.length; i++) {
-                    statusEl.innerText = `${i + 1} / ${bookSpreads.length} дэлгэмэл хуудас бэлтгэж байна...`;
-                    await new Promise(r => requestAnimationFrame(r));
+const pxPerCm = 80;
+const canvasW = Math.round(exportWcm * pxPerCm);
+const canvasH = Math.round(exportHcm * pxPerCm);
 
-                    if (i > 0) {
-                        pdf.addPage([pageWmm, pageHmm], orientation);
-                    }
+const { jsPDF } = window.jspdf;
+const pdf = new jsPDF({
+    orientation: orientation,
+    unit: 'mm',
+    format: [pageWmm, pageHmm],
+    compress: true
+});
 
-                    const spreadCanvas = await renderSpreadToExportCanvas(
-                        bookSpreads[i],
-                        loadedImagesMap,
-                        canvasW,
-                        canvasH
-                    );
-                    const imgData = spreadCanvas.toDataURL('image/jpeg', 0.94);
-                    pdf.addImage(imgData, 'JPEG', 0, 0, pageWmm, pageHmm, undefined, 'FAST');
-                }
+for (let i = 0; i < bookSpreads.length; i++) {
+    statusEl.innerText = `${i + 1} / ${bookSpreads.length} дэлгэмэл хуудас бэлтгэж байна...`;
+    await new Promise(r => requestAnimationFrame(r));
 
-                statusEl.innerText = 'PDF файл татагдаж байна...';
-                const cleanTitle = (selectedCurrentProduct || 'Memory_Book').replace(/\s+/g, '_');
-                const dateStamp = new Date().toISOString().slice(0, 10);
-                pdf.save(`KidArt_${cleanTitle}_${selectedBookFormat}_${dateStamp}.pdf`);
+    const sp = bookSpreads[i];
+
+    if (isSinglePageExport) {
+        const sidesToExport = ['left', 'right'].filter(s => sp[s] && !sp[s].blank);
+        for (let sIdx = 0; sIdx < sidesToExport.length; sIdx++) {
+            if (i > 0 || sIdx > 0) {
+                pdf.addPage([pageWmm, pageHmm], orientation);
+            }
+            const singleSpread = {
+                ...sp,
+                left: sidesToExport[sIdx] === 'left' ? sp.left : { blank: true },
+                right: sidesToExport[sIdx] === 'right' ? sp.right : { blank: true }
+            };
+            const spreadCanvas = await renderSpreadToExportCanvas(
+                singleSpread,
+                loadedImagesMap,
+                canvasW,
+                canvasH
+            );
+            const imgData = spreadCanvas.toDataURL('image/jpeg', 0.94);
+            pdf.addImage(imgData, 'JPEG', 0, 0, pageWmm, pageHmm, undefined, 'FAST');
+        }
+    } else {
+        if (i > 0) {
+            pdf.addPage([pageWmm, pageHmm], orientation);
+        }
+        const spreadCanvas = await renderSpreadToExportCanvas(
+            sp,
+            loadedImagesMap,
+            canvasW,
+            canvasH
+        );
+        const imgData = spreadCanvas.toDataURL('image/jpeg', 0.94);
+        pdf.addImage(imgData, 'JPEG', 0, 0, pageWmm, pageHmm, undefined, 'FAST');
+    }
+}
+
+statusEl.innerText = 'PDF файл татагдаж байна...';
+const cleanTitle = (selectedCurrentProduct || 'Memory_Book').replace(/\s+/g, '_');
+const dateStamp = new Date().toISOString().slice(0, 10);
+pdf.save(`KidArt_${cleanTitle}_${selectedBookFormat}_${dateStamp}.pdf`);
             } catch (err) {
                 console.error(err);
                 alert('PDF файл үүсгэх үед алдаа гарлаа. Дахин оролдоно уу.');
