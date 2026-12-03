@@ -2050,7 +2050,7 @@
                         ondragleave="onSlotDragLeave(event)"
                         ondrop="onDropToSlot(${spreadIdx}, '${side}', ${slotIdx}, event)"
                     ` : ''}
-                    class="relative w-full h-full ${photo ? 'bg-white' : 'bg-[#111111]'} overflow-hidden flex items-center justify-center transition group/slot ${
+                    class="relative w-full h-full min-h-0 min-w-0 bg-[#111111] overflow-hidden flex items-center justify-center transition group/slot ${
                         !isThumbnail ? 'cursor-pointer hover:ring-2 hover:ring-inset hover:ring-[#927657]/70' : ''
                     } ${isSlotSelected ? 'ring-2 ring-inset ring-[#927657]' : ''}"
                 >
@@ -2089,7 +2089,7 @@
                                 ondragstart="onDragStartFromSlot(${spreadIdx}, '${side}', ${slotIdx}, '${photo.id}', event)"
                                 ondragend="onDragEnd(event)"
                             ` : ''}
-                            class="w-full h-full object-contain ${!isThumbnail ? 'cursor-move' : ''} select-none"
+                           class="w-full h-full object-cover ${!isThumbnail ? 'cursor-move' : ''} select-none"
                         >
                     ` : `
                         <span class="${isThumbnail ? 'text-[5px]' : 'text-[10px]'} text-gray-300 font-medium px-1 text-center pointer-events-none select-none">
@@ -2123,36 +2123,110 @@
             let innerGrid = '';
             switch (pane.layout) {
                 case '2_2':
-                    innerGrid = `<div class="w-full h-full grid grid-cols-2 ${gapClass}">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}</div>`;
+                    innerGrid = `
+                        <div class="w-full h-full grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] ${gapClass} min-h-0 min-w-0">
+                            ${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}
+                            ${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}
+                        </div>`;
                     break;
                 case '3_2':
-                    innerGrid = `<div class="w-full h-full grid grid-cols-2 ${gapClass}">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}<div class="grid grid-rows-2 h-full ${gapClass}">${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}</div></div>`;
+                    innerGrid = `
+                        <div class="w-full h-full grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] ${gapClass} min-h-0 min-w-0">
+                            ${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}
+                            <div class="w-full h-full grid grid-rows-[minmax(0,1fr)_minmax(0,1fr)] ${gapClass} min-h-0 min-w-0">
+                                ${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}
+                                ${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}
+                            </div>
+                        </div>`;
                     break;
                 case '4_2':
-                    innerGrid = `<div class="w-full h-full grid grid-cols-2 ${gapClass}"><div class="grid grid-rows-2 h-full ${gapClass}">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}</div>${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}</div>`;
+                    innerGrid = `
+                        <div class="w-full h-full grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] ${gapClass} min-h-0 min-w-0">
+                            <div class="w-full h-full grid grid-rows-[minmax(0,1fr)_minmax(0,1fr)] ${gapClass} min-h-0 min-w-0">
+                                ${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}
+                                ${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}
+                            </div>
+                            ${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}
+                        </div>`;
                     break;
                 case '5_2':
-                    innerGrid = `<div class="w-full h-full grid grid-cols-2 ${gapClass}">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}<div class="grid grid-rows-2 h-full ${gapClass}"><div class="grid grid-cols-2 h-full ${gapClass}">${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}</div>${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}</div></div>`;
+                    innerGrid = `
+                        <div class="w-full h-full grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] ${gapClass} min-h-0 min-w-0">
+                            ${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}
+                            <div class="w-full h-full grid grid-rows-[minmax(0,1fr)_minmax(0,1fr)] ${gapClass} min-h-0 min-w-0">
+                                <div class="w-full h-full grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] ${gapClass} min-h-0 min-w-0">
+                                    ${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}
+                                    ${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}
+                                </div>
+                                ${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}
+                            </div>
+                        </div>`;
                     break;
                 case '6_2':
-                    innerGrid = `<div class="w-full h-full grid grid-cols-2 ${gapClass}">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}<div class="grid grid-rows-2 h-full ${gapClass}">${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}<div class="grid grid-cols-2 h-full ${gapClass}">${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}</div></div></div>`;
+                    innerGrid = `
+                        <div class="w-full h-full grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] ${gapClass} min-h-0 min-w-0">
+                            ${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}
+                            <div class="w-full h-full grid grid-rows-[minmax(0,1fr)_minmax(0,1fr)] ${gapClass} min-h-0 min-w-0">
+                                ${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}
+                                <div class="w-full h-full grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] ${gapClass} min-h-0 min-w-0">
+                                    ${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}
+                                    ${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}
+                                </div>
+                            </div>
+                        </div>`;
                     break;
                 case '7_2':
-                    innerGrid = `<div class="w-full h-full grid grid-rows-2 ${gapClass}"><div class="grid grid-cols-4 h-full ${gapClass}"><div class="col-span-1 h-full">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}</div><div class="col-span-1 h-full">${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}</div><div class="col-span-2 h-full">${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}</div></div><div class="grid grid-cols-4 h-full ${gapClass}"><div class="col-span-2 h-full">${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}</div><div class="col-span-1 h-full">${renderSlotHTML(spreadIdx, side, 4, s[4], isThumbnail)}</div><div class="col-span-1 h-full">${renderSlotHTML(spreadIdx, side, 5, s[5], isThumbnail)}</div></div></div>`;
+                    innerGrid = `
+                        <div class="w-full h-full grid grid-rows-[minmax(0,1fr)_minmax(0,1fr)] ${gapClass} min-h-0 min-w-0">
+                            <div class="w-full h-full grid grid-cols-[repeat(4,minmax(0,1fr))] ${gapClass} min-h-0 min-w-0">
+                                ${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}
+                                ${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}
+                                <div class="col-span-2 w-full h-full min-h-0 min-w-0">${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}</div>
+                            </div>
+                            <div class="w-full h-full grid grid-cols-[repeat(4,minmax(0,1fr))] ${gapClass} min-h-0 min-w-0">
+                                <div class="col-span-2 w-full h-full min-h-0 min-w-0">${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}</div>
+                                ${renderSlotHTML(spreadIdx, side, 4, s[4], isThumbnail)}
+                                ${renderSlotHTML(spreadIdx, side, 5, s[5], isThumbnail)}
+                            </div>
+                        </div>`;
                     break;
                 case '8_2':
                 case '9_2':
-                    innerGrid = `<div class="w-full h-full grid grid-cols-5 ${gapClass}"><div class="col-span-3 grid grid-rows-5 h-full ${gapClass}"><div class="row-span-3 h-full">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}</div><div class="row-span-2 grid grid-cols-2 h-full ${gapClass}">${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}</div></div><div class="col-span-2 h-full">${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}</div></div>`;
+                    innerGrid = `
+                        <div class="w-full h-full grid grid-cols-[repeat(5,minmax(0,1fr))] ${gapClass} min-h-0 min-w-0">
+                            <div class="col-span-3 w-full h-full grid grid-rows-[minmax(0,3fr)_minmax(0,2fr)] ${gapClass} min-h-0 min-w-0">
+                                ${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}
+                                <div class="w-full h-full grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] ${gapClass} min-h-0 min-w-0">
+                                    ${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}
+                                    ${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}
+                                </div>
+                            </div>
+                            <div class="col-span-2 w-full h-full min-h-0 min-w-0">${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}</div>
+                        </div>`;
                     break;
                 case '10_2':
-                    innerGrid = `<div class="w-full h-full grid grid-cols-2 grid-rows-2 ${gapClass}">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}</div>`;
+                    innerGrid = `
+                        <div class="w-full h-full grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] grid-rows-[minmax(0,1fr)_minmax(0,1fr)] ${gapClass} min-h-0 min-w-0">
+                            ${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}
+                            ${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}
+                            ${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}
+                            ${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}
+                        </div>`;
                     break;
                 case '11_2':
-                    innerGrid = `<div class="w-full h-full grid grid-cols-3 ${gapClass}"><div class="col-span-2 h-full">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}</div><div class="col-span-1 grid grid-rows-3 h-full ${gapClass}">${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}</div></div>`;
+                    innerGrid = `
+                        <div class="w-full h-full grid grid-cols-[repeat(3,minmax(0,1fr))] ${gapClass} min-h-0 min-w-0">
+                            <div class="col-span-2 w-full h-full min-h-0 min-w-0">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}</div>
+                            <div class="w-full h-full grid grid-rows-[repeat(3,minmax(0,1fr))] ${gapClass} min-h-0 min-w-0">
+                                ${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}
+                                ${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}
+                                ${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}
+                            </div>
+                        </div>`;
                     break;
                 case '1_2':
                 default:
-                    innerGrid = `<div class="w-full h-full">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}</div>`;
+                    innerGrid = `<div class="w-full h-full min-h-0 min-w-0">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}</div>`;
                     break;
             }
 
@@ -2681,7 +2755,7 @@
             ctx.rect(rect.x, rect.y, rect.w, rect.h);
             ctx.clip();
 
-            ctx.fillStyle = '#ffffff';
+            ctx.fillStyle = '#111111';
             ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
 
             if (imgEl && imgEl.naturalWidth > 0 && imgEl.naturalHeight > 0) {
@@ -2694,11 +2768,11 @@
 
                 let baseW, baseH;
                 if (imgRatio > slotRatio) {
-                    baseW = rect.w;
-                    baseH = rect.w / imgRatio;
-                } else {
                     baseH = rect.h;
                     baseW = rect.h * imgRatio;
+                } else {
+                    baseW = rect.w;
+                    baseH = rect.w / imgRatio;
                 }
 
                 const drawW = baseW * zoomScale;
@@ -2708,7 +2782,6 @@
 
                 ctx.drawImage(imgEl, drawX, drawY, drawW, drawH);
             }
-
             ctx.restore();
         }
 
