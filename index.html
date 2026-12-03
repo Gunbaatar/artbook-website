@@ -776,7 +776,7 @@
         // Нэг хуудасны 4 талаас авах бодит зай (см)
         const PAGE_MARGIN_CM = 1.5;
 
-        // Номын формат ба хэмжээний сонголтууд
+        // 1. НОМЫН ФОРМАТ БА ХЭМЖЭЭНИЙ СОНГОЛТУУД (Нэг хуудасны өргөн x өндөр см)
         const BOOK_FORMATS = [
             {
                 key: 'landscape',
@@ -786,8 +786,8 @@
                 mainSpreadStyle: 'aspect-ratio: 8 / 3; width: 100%; max-width: 2000px; max-height: calc(100vh - 280px);',
                 thumbSpreadStyle: 'aspect-ratio: 8 / 3; width: 108px;',
                 sizes: [
-                    { label: 'A3 хэмжээ ( 29.7 × 42см )', pageWcm: 42, pageHcm: 29.7 },
-                    { label: 'A4 хэмжээ ( 21 × 29.7см )', pageWcm: 29.7, pageHcm: 21 }
+                    { label: 'A3 хэмжээ ( 42 × 29.7см )', singleWcm: 42, singleHcm: 29.7 },
+                    { label: 'A4 хэмжээ ( 29.7 × 21см )', singleWcm: 29.7, singleHcm: 21 }
                 ]
             },
             {
@@ -798,8 +798,8 @@
                 mainSpreadStyle: 'aspect-ratio: 6 / 4; width: 100%; max-width: 1120px; max-height: calc(100vh - 280px);',
                 thumbSpreadStyle: 'aspect-ratio: 6 / 4; width: 84px;',
                 sizes: [
-                    { label: 'A3 хэмжээ ( 29.7 × 42см )', pageWcm: 29.7, pageHcm: 42 },
-                    { label: 'A4 хэмжээ ( 21 × 29.7см )', pageWcm: 21, pageHcm: 29.7 }
+                    { label: 'A3 хэмжээ ( 29.7 × 42см )', singleWcm: 29.7, singleHcm: 42 },
+                    { label: 'A4 хэмжээ ( 21 × 29.7см )', singleWcm: 21, singleHcm: 29.7 }
                 ]
             },
             {
@@ -810,8 +810,8 @@
                 mainSpreadStyle: 'aspect-ratio: 2 / 1; width: 100%; max-width: 1240px; max-height: calc(100vh - 280px);',
                 thumbSpreadStyle: 'aspect-ratio: 2 / 1; width: 96px;',
                 sizes: [
-                    { label: 'Жижиг хэмжээ ( 29 × 29см )', pageWcm: 29, pageHcm: 29 },
-                    { label: 'Том хэмжээ ( 20 × 20см )', pageWcm: 20, pageHcm: 20 }
+                    { label: 'Том хэмжээ ( 29 × 29см )', singleWcm: 29, singleHcm: 29 },
+                    { label: 'Жижиг хэмжээ ( 20 × 20см )', singleWcm: 20, singleHcm: 20 }
                 ]
             }
         ];
@@ -1073,11 +1073,11 @@
             return `${cfg.title} • ${sizeObj.label}`;
         }
 
-        // Нэг хуудасны (зүүн эсвэл баруун хагасын) 4 талаас 1.5см зайг хувиар (%) тооцоолж буцаана.
+        // 2. НЭГ ХУУДАСНЫ 4 ТАЛААС 1.5СМ ЗАЙГ ХУВИАР (%) ТООЦООЛОХ
         function getPageMarginPercent() {
             const sizeObj = getActiveSizeObj();
-            const singlePaneWidthCm = Math.max(5, sizeObj.pageWcm / 2);
-            const singlePaneHeightCm = Math.max(5, sizeObj.pageHcm);
+            const singlePaneWidthCm = Math.max(5, sizeObj.singleWcm);
+            const singlePaneHeightCm = Math.max(5, sizeObj.singleHcm);
             const sidePct = Math.min(25, Math.max(3, (PAGE_MARGIN_CM / singlePaneWidthCm) * 100));
             const topBottomPct = Math.min(25, Math.max(3, (PAGE_MARGIN_CM / singlePaneHeightCm) * 100));
             return { sidePct, topBottomPct };
@@ -2900,7 +2900,6 @@
             ctx.imageSmoothingEnabled = true;
             ctx.imageSmoothingQuality = 'high';
 
-            // Цэвэр цагаан дэвсгэр
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, canvasW, canvasH);
 
@@ -2914,7 +2913,6 @@
             const scaleRatio = canvasW / stageWidth;
             const slotGap = Math.max(4, Math.round(8 * scaleRatio));
 
-            // 1. Зүүн болон баруун хуудасны зурагнууд
             ['left', 'right'].forEach((side, sideIndex) => {
                 const pane = spread[side];
                 if (!pane || pane.blank) return;
@@ -2935,7 +2933,6 @@
                 });
             });
 
-            // 2. Нэмсэн геометрийн дүрсүүд (Rectangle, Ellipse)
             (spread.shapes || []).forEach((sh) => {
                 const x = (sh.x / 100) * canvasW;
                 const y = (sh.y / 100) * canvasH;
@@ -2956,7 +2953,6 @@
                 ctx.restore();
             });
 
-            // 3. Бичвэрүүд (Text boxes)
             (spread.textBoxes || []).forEach((tb) => {
                 if (!tb.text || !tb.text.trim()) return;
 
@@ -3014,6 +3010,7 @@
             return canvas;
         }
 
+        // 3. PDF ЭКСПОРТ — ДЭЛГЭМЭЛ ХӨНДЛӨН ХУУДАС
         async function exportBookToPDF() {
             if (!bookSpreads || bookSpreads.length === 0) {
                 alert('Номын хуудас үүсээгүй байна.');
@@ -3037,7 +3034,6 @@
                     try { await document.fonts.ready; } catch (_) {}
                 }
 
-                // Номонд орсон зургуудыг урьдчилан ачаалах
                 const loadedImagesMap = new Map();
                 for (const asset of photoAssets) {
                     const imgEl = await loadHTMLImage(asset.url);
@@ -3045,23 +3041,22 @@
                 }
 
                 const sizeObj = getActiveSizeObj();
-                let wCm = sizeObj.pageWcm;
-                let hCm = sizeObj.pageHcm;
+                // Дэлгэмэл хуудас = зүүн + баруун 2 хуудас
+                let spreadWcm = sizeObj.singleWcm * 2;
+                let spreadHcm = sizeObj.singleHcm;
 
-                // Хөндлөн (landscape) сонгосон үед өргөн нь заавал өндрөөс их байлгана
-                if (selectedBookFormat === 'landscape' && wCm < hCm) {
-                    [wCm, hCm] = [hCm, wCm];
+                // Хөндлөн (landscape) ном үед өргөн нь заавал өндрөөс их байна
+                if (selectedBookFormat === 'landscape' && spreadWcm < spreadHcm) {
+                    [spreadWcm, spreadHcm] = [spreadHcm, spreadWcm];
                 }
 
-                // Дэлгэмэл хуудасны нийт өргөн (зүүн + баруун хуудас) ба өндөр (мм)
-                const pageWmm = wCm * 10;
-                const pageHmm = hCm * 10;
+                const pageWmm = spreadWcm * 10;
+                const pageHmm = spreadHcm * 10;
                 const orientation = pageWmm >= pageHmm ? 'landscape' : 'portrait';
 
-                // Хэвлэлийн өндөр чанарын нягтаршил (~200 DPI)
                 const pxPerCm = 80;
-                const canvasW = Math.round(wCm * pxPerCm);
-                const canvasH = Math.round(hCm * pxPerCm);
+                const canvasW = Math.round(spreadWcm * pxPerCm);
+                const canvasH = Math.round(spreadHcm * pxPerCm);
 
                 const { jsPDF } = window.jspdf;
                 const pdf = new jsPDF({
