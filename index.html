@@ -845,74 +845,135 @@
         let activeTextTarget = null;
 
         // 1_2.jpg - 11_2.jpg загварууд
-        const LAYOUT_OPTIONS = [
-            {
-                key: '1_2',
-                label: '1_2.jpg',
-                slots: 1,
-                icon: `<div class="w-full h-full bg-[#111111]"></div>`
-            },
-            {
-                key: '2_2',
-                label: '2_2.jpg',
-                slots: 2,
-                icon: `<div class="w-full h-full grid grid-cols-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div>`
-            },
-            {
-                key: '3_2',
-                label: '3_2.jpg',
-                slots: 3,
-                icon: `<div class="w-full h-full grid grid-cols-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="grid grid-rows-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div></div>`
-            },
-            {
-                key: '4_2',
-                label: '4_2.jpg',
-                slots: 3,
-                icon: `<div class="w-full h-full grid grid-cols-2 gap-[2px]"><div class="grid grid-rows-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div><div class="bg-[#111111]"></div></div>`
-            },
-            {
-                key: '5_2',
-                label: '5_2.jpg',
-                slots: 4,
-                icon: `<div class="w-full h-full grid grid-cols-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="grid grid-rows-2 gap-[2px]"><div class="grid grid-cols-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div><div class="bg-[#111111]"></div></div></div>`
-            },
-            {
-                key: '6_2',
-                label: '6_2.jpg',
-                slots: 4,
-                icon: `<div class="w-full h-full grid grid-cols-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="grid grid-rows-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="grid grid-cols-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div></div></div>`
-            },
-            {
-                key: '7_2',
-                label: '7_2.jpg',
-                slots: 6,
-                icon: `<div class="w-full h-full grid grid-rows-2 gap-[2px]"><div class="grid grid-cols-4 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div><div class="col-span-2 bg-[#111111]"></div></div><div class="grid grid-cols-4 gap-[2px]"><div class="col-span-2 bg-[#111111]"></div><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div></div>`
-            },
-            {
-                key: '8_2',
-                label: '8_2.jpg',
-                slots: 4,
-                icon: `<div class="w-full h-full grid grid-cols-5 gap-[2px]"><div class="col-span-3 grid grid-rows-5 gap-[2px]"><div class="row-span-3 bg-[#111111]"></div><div class="row-span-2 grid grid-cols-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div></div><div class="col-span-2 bg-[#111111]"></div></div>`
-            },
-            {
-                key: '9_2',
-                label: '9_2.jpg',
-                slots: 4,
-                icon: `<div class="w-full h-full grid grid-cols-5 gap-[2px]"><div class="col-span-3 grid grid-rows-5 gap-[2px]"><div class="row-span-3 bg-[#111111]"></div><div class="row-span-2 grid grid-cols-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div></div><div class="col-span-2 bg-[#111111]"></div></div>`
-            },
-            {
-                key: '10_2',
-                label: '10_2.jpg',
-                slots: 4,
-                icon: `<div class="w-full h-full grid grid-cols-2 grid-rows-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div>`
-            },
-            {
-                key: '11_2',
-                label: '11_2.jpg',
-                slots: 4,
-                icon: `<div class="w-full h-full grid grid-cols-3 gap-[2px]"><div class="col-span-2 bg-[#111111]"></div><div class="col-span-1 grid grid-rows-3 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div></div>`
-            }
-        ];
+       function getLayoutIconForFormat(layoutKey, formatKey) {
+    const isPortrait = formatKey === 'portrait';
+    const isSquare = formatKey === 'square';
+    const boxSizeClass = isPortrait ? 'w-9 h-12' : (isSquare ? 'w-10 h-10' : 'w-12 h-9');
+
+    let inner = '';
+    if (isPortrait) {
+        switch (layoutKey) {
+            case '2_2':
+                inner = `<div class="w-full h-full grid grid-rows-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div>`;
+                break;
+            case '3_2':
+                inner = `<div class="w-full h-full grid grid-rows-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="grid grid-cols-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div></div>`;
+                break;
+            case '4_2':
+                inner = `<div class="w-full h-full grid grid-rows-2 gap-[2px]"><div class="grid grid-cols-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div><div class="bg-[#111111]"></div></div>`;
+                break;
+            case '5_2':
+                inner = `<div class="w-full h-full grid grid-rows-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="grid grid-cols-2 gap-[2px]"><div class="grid grid-rows-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div><div class="bg-[#111111]"></div></div></div>`;
+                break;
+            case '6_2':
+                inner = `<div class="w-full h-full grid grid-rows-2 gap-[2px]"><div class="grid grid-cols-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="grid grid-rows-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div></div><div class="bg-[#111111]"></div></div>`;
+                break;
+            case '7_2':
+                inner = `<div class="w-full h-full grid grid-cols-2 gap-[2px]"><div class="grid grid-rows-4 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div><div class="row-span-2 bg-[#111111]"></div></div><div class="grid grid-rows-4 gap-[2px]"><div class="row-span-2 bg-[#111111]"></div><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div></div>`;
+                break;
+            case '8_2':
+            case '9_2':
+                inner = `<div class="w-full h-full grid grid-rows-5 gap-[2px]"><div class="row-span-3 grid grid-cols-5 gap-[2px]"><div class="col-span-3 bg-[#111111]"></div><div class="col-span-2 grid grid-rows-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div></div><div class="row-span-2 bg-[#111111]"></div></div>`;
+                break;
+            case '10_2':
+                inner = `<div class="w-full h-full grid grid-cols-2 grid-rows-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div>`;
+                break;
+            case '11_2':
+                inner = `<div class="w-full h-full grid grid-rows-3 gap-[2px]"><div class="row-span-2 bg-[#111111]"></div><div class="row-span-1 grid grid-cols-3 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div></div>`;
+                break;
+            case '1_2':
+            default:
+                inner = `<div class="w-full h-full bg-[#111111]"></div>`;
+                break;
+        }
+    } else if (isSquare) {
+        switch (layoutKey) {
+            case '2_2':
+                inner = `<div class="w-full h-full grid grid-cols-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div>`;
+                break;
+            case '3_2':
+                inner = `<div class="w-full h-full grid grid-cols-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="grid grid-rows-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div></div>`;
+                break;
+            case '4_2':
+                inner = `<div class="w-full h-full grid grid-rows-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="grid grid-cols-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div></div>`;
+                break;
+            case '5_2':
+                inner = `<div class="w-full h-full grid grid-cols-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="grid grid-rows-2 gap-[2px]"><div class="grid grid-cols-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div><div class="bg-[#111111]"></div></div></div>`;
+                break;
+            case '6_2':
+                inner = `<div class="w-full h-full grid grid-rows-2 gap-[2px]"><div class="grid grid-cols-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="grid grid-rows-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div></div><div class="bg-[#111111]"></div></div>`;
+                break;
+            case '7_2':
+                inner = `<div class="w-full h-full grid grid-rows-2 gap-[2px]"><div class="grid grid-cols-4 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div><div class="col-span-2 bg-[#111111]"></div></div><div class="grid grid-cols-4 gap-[2px]"><div class="col-span-2 bg-[#111111]"></div><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div></div>`;
+                break;
+            case '8_2':
+            case '9_2':
+                inner = `<div class="w-full h-full grid grid-cols-5 gap-[2px]"><div class="col-span-3 grid grid-rows-5 gap-[2px]"><div class="row-span-3 bg-[#111111]"></div><div class="row-span-2 grid grid-cols-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div></div><div class="col-span-2 bg-[#111111]"></div></div>`;
+                break;
+            case '10_2':
+                inner = `<div class="w-full h-full grid grid-cols-2 grid-rows-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div>`;
+                break;
+            case '11_2':
+                inner = `<div class="w-full h-full grid grid-cols-3 gap-[2px]"><div class="col-span-2 bg-[#111111]"></div><div class="col-span-1 grid grid-rows-3 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div></div>`;
+                break;
+            case '1_2':
+            default:
+                inner = `<div class="w-full h-full bg-[#111111]"></div>`;
+                break;
+        }
+    } else {
+        switch (layoutKey) {
+            case '2_2':
+                inner = `<div class="w-full h-full grid grid-cols-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div>`;
+                break;
+            case '3_2':
+                inner = `<div class="w-full h-full grid grid-cols-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="grid grid-rows-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div></div>`;
+                break;
+            case '4_2':
+                inner = `<div class="w-full h-full grid grid-cols-2 gap-[2px]"><div class="grid grid-rows-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div><div class="bg-[#111111]"></div></div>`;
+                break;
+            case '5_2':
+                inner = `<div class="w-full h-full grid grid-cols-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="grid grid-rows-2 gap-[2px]"><div class="grid grid-cols-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div><div class="bg-[#111111]"></div></div></div>`;
+                break;
+            case '6_2':
+                inner = `<div class="w-full h-full grid grid-cols-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="grid grid-rows-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="grid grid-cols-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div></div></div>`;
+                break;
+            case '7_2':
+                inner = `<div class="w-full h-full grid grid-rows-2 gap-[2px]"><div class="grid grid-cols-4 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div><div class="col-span-2 bg-[#111111]"></div></div><div class="grid grid-cols-4 gap-[2px]"><div class="col-span-2 bg-[#111111]"></div><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div></div>`;
+                break;
+            case '8_2':
+            case '9_2':
+                inner = `<div class="w-full h-full grid grid-cols-5 gap-[2px]"><div class="col-span-3 grid grid-rows-5 gap-[2px]"><div class="row-span-3 bg-[#111111]"></div><div class="row-span-2 grid grid-cols-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div></div><div class="col-span-2 bg-[#111111]"></div></div>`;
+                break;
+            case '10_2':
+                inner = `<div class="w-full h-full grid grid-cols-2 grid-rows-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div>`;
+                break;
+            case '11_2':
+                inner = `<div class="w-full h-full grid grid-cols-3 gap-[2px]"><div class="col-span-2 bg-[#111111]"></div><div class="col-span-1 grid grid-rows-3 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div></div>`;
+                break;
+            case '1_2':
+            default:
+                inner = `<div class="w-full h-full bg-[#111111]"></div>`;
+                break;
+        }
+    }
+
+    return `<div class="${boxSizeClass} p-[3px] bg-white border border-gray-200 rounded-[2px] flex items-center justify-center">${inner}</div>`;
+}
+
+const LAYOUT_OPTIONS = [
+    { key: '1_2', label: '1_2.jpg', slots: 1 },
+    { key: '2_2', label: '2_2.jpg', slots: 2 },
+    { key: '3_2', label: '3_2.jpg', slots: 3 },
+    { key: '4_2', label: '4_2.jpg', slots: 3 },
+    { key: '5_2', label: '5_2.jpg', slots: 4 },
+    { key: '6_2', label: '6_2.jpg', slots: 4 },
+    { key: '7_2', label: '7_2.jpg', slots: 6 },
+    { key: '8_2', label: '8_2.jpg', slots: 4 },
+    { key: '9_2', label: '9_2.jpg', slots: 4 },
+    { key: '10_2', label: '10_2.jpg', slots: 4 },
+    { key: '11_2', label: '11_2.jpg', slots: 4 }
+];
 
         let canvasInteraction = null;
         let photoPanState = null;
@@ -2129,127 +2190,115 @@
             const { sidePct, topBottomPct } = getPageMarginPercent();
             const marginStyle = `box-sizing: border-box; padding: ${topBottomPct.toFixed(2)}% ${sidePct.toFixed(2)}%;`;
 
+            const isPortrait = selectedBookFormat === 'portrait';
+            const isSquare = selectedBookFormat === 'square';
+
             let innerGrid = '';
-            switch (pane.layout) {
-                case '2_2':
-                    innerGrid = `
-                        <div class="w-full h-full grid grid-cols-2 ${gapClass}">
-                            ${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}
-                            ${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}
-                        </div>
-                    `;
-                    break;
-                case '3_2':
-                    innerGrid = `
-                        <div class="w-full h-full grid grid-cols-2 ${gapClass}">
-                            ${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}
-                            <div class="grid grid-rows-2 h-full ${gapClass}">
-                                ${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}
-                                ${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}
-                            </div>
-                        </div>
-                    `;
-                    break;
-                case '4_2':
-                    innerGrid = `
-                        <div class="w-full h-full grid grid-cols-2 ${gapClass}">
-                            <div class="grid grid-rows-2 h-full ${gapClass}">
-                                ${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}
-                                ${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}
-                            </div>
-                            ${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}
-                        </div>
-                    `;
-                    break;
-                case '5_2':
-                    innerGrid = `
-                        <div class="w-full h-full grid grid-cols-2 ${gapClass}">
-                            ${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}
-                            <div class="grid grid-rows-2 h-full ${gapClass}">
-                                <div class="grid grid-cols-2 h-full ${gapClass}">
-                                    ${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}
-                                    ${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}
-                                </div>
-                                ${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}
-                            </div>
-                        </div>
-                    `;
-                    break;
-                case '6_2':
-                    innerGrid = `
-                        <div class="w-full h-full grid grid-cols-2 ${gapClass}">
-                            ${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}
-                            <div class="grid grid-rows-2 h-full ${gapClass}">
-                                ${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}
-                                <div class="grid grid-cols-2 h-full ${gapClass}">
-                                    ${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}
-                                    ${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                    break;
-                case '7_2':
-                    innerGrid = `
-                        <div class="w-full h-full grid grid-rows-2 ${gapClass}">
-                            <div class="grid grid-cols-4 h-full ${gapClass}">
-                                <div class="col-span-1 h-full">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}</div>
-                                <div class="col-span-1 h-full">${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}</div>
-                                <div class="col-span-2 h-full">${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}</div>
-                            </div>
-                            <div class="grid grid-cols-4 h-full ${gapClass}">
-                                <div class="col-span-2 h-full">${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}</div>
-                                <div class="col-span-1 h-full">${renderSlotHTML(spreadIdx, side, 4, s[4], isThumbnail)}</div>
-                                <div class="col-span-1 h-full">${renderSlotHTML(spreadIdx, side, 5, s[5], isThumbnail)}</div>
-                            </div>
-                        </div>
-                    `;
-                    break;
-                case '8_2':
-                case '9_2':
-                    innerGrid = `
-                        <div class="w-full h-full grid grid-cols-5 ${gapClass}">
-                            <div class="col-span-3 grid grid-rows-5 h-full ${gapClass}">
-                                <div class="row-span-3 h-full">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}</div>
-                                <div class="row-span-2 grid grid-cols-2 h-full ${gapClass}">
-                                    ${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}
-                                    ${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}
-                                </div>
-                            </div>
-                            <div class="col-span-2 h-full">${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}</div>
-                        </div>
-                    `;
-                    break;
-                case '10_2':
-                    innerGrid = `
-                        <div class="w-full h-full grid grid-cols-2 grid-rows-2 ${gapClass}">
-                            ${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}
-                            ${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}
-                            ${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}
-                            ${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}
-                        </div>
-                    `;
-                    break;
-                case '11_2':
-                    innerGrid = `
-                        <div class="w-full h-full grid grid-cols-3 ${gapClass}">
-                            <div class="col-span-2 h-full">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}</div>
-                            <div class="col-span-1 grid grid-rows-3 h-full ${gapClass}">
-                                ${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}
-                                ${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}
-                                ${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}
-                            </div>
-                        </div>
-                    `;
-                    break;
-                case '1_2':
-                default:
-                    innerGrid = `
-                        <div class="w-full h-full">
-                            ${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}
-                        </div>
-                    `;
-                    break;
+            if (isPortrait) {
+                switch (pane.layout) {
+                    case '2_2':
+                        innerGrid = `<div class="w-full h-full grid grid-rows-2 ${gapClass}">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}</div>`;
+                        break;
+                    case '3_2':
+                        innerGrid = `<div class="w-full h-full grid grid-rows-2 ${gapClass}">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}<div class="grid grid-cols-2 w-full ${gapClass}">${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}</div></div>`;
+                        break;
+                    case '4_2':
+                        innerGrid = `<div class="w-full h-full grid grid-rows-2 ${gapClass}"><div class="grid grid-cols-2 w-full ${gapClass}">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}</div>${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}</div>`;
+                        break;
+                    case '5_2':
+                        innerGrid = `<div class="w-full h-full grid grid-rows-2 ${gapClass}">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}<div class="grid grid-cols-2 w-full ${gapClass}"><div class="grid grid-rows-2 h-full ${gapClass}">${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}</div>${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}</div></div>`;
+                        break;
+                    case '6_2':
+                        innerGrid = `<div class="w-full h-full grid grid-rows-2 ${gapClass}"><div class="grid grid-cols-2 w-full ${gapClass}">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}<div class="grid grid-rows-2 h-full ${gapClass}">${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}</div></div>${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}</div>`;
+                        break;
+                    case '7_2':
+                        innerGrid = `<div class="w-full h-full grid grid-cols-2 ${gapClass}"><div class="grid grid-rows-4 h-full ${gapClass}"><div class="row-span-1 w-full">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}</div><div class="row-span-1 w-full">${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}</div><div class="row-span-2 w-full">${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}</div></div><div class="grid grid-rows-4 h-full ${gapClass}"><div class="row-span-2 w-full">${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}</div><div class="row-span-1 w-full">${renderSlotHTML(spreadIdx, side, 4, s[4], isThumbnail)}</div><div class="row-span-1 w-full">${renderSlotHTML(spreadIdx, side, 5, s[5], isThumbnail)}</div></div></div>`;
+                        break;
+                    case '8_2':
+                    case '9_2':
+                        innerGrid = `<div class="w-full h-full grid grid-rows-5 ${gapClass}"><div class="row-span-3 grid grid-cols-5 w-full ${gapClass}"><div class="col-span-3 h-full">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}</div><div class="col-span-2 grid grid-rows-2 h-full ${gapClass}">${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}</div></div><div class="row-span-2 w-full">${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}</div></div>`;
+                        break;
+                    case '10_2':
+                        innerGrid = `<div class="w-full h-full grid grid-cols-2 grid-rows-2 ${gapClass}">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}</div>`;
+                        break;
+                    case '11_2':
+                        innerGrid = `<div class="w-full h-full grid grid-rows-3 ${gapClass}"><div class="row-span-2 w-full">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}</div><div class="row-span-1 grid grid-cols-3 w-full ${gapClass}">${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}</div></div>`;
+                        break;
+                    case '1_2':
+                    default:
+                        innerGrid = `<div class="w-full h-full">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}</div>`;
+                        break;
+                }
+            } else if (isSquare) {
+                switch (pane.layout) {
+                    case '2_2':
+                        innerGrid = `<div class="w-full h-full grid grid-cols-2 ${gapClass}">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}</div>`;
+                        break;
+                    case '3_2':
+                        innerGrid = `<div class="w-full h-full grid grid-cols-2 ${gapClass}">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}<div class="grid grid-rows-2 h-full ${gapClass}">${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}</div></div>`;
+                        break;
+                    case '4_2':
+                        innerGrid = `<div class="w-full h-full grid grid-rows-2 ${gapClass}">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}<div class="grid grid-cols-2 w-full ${gapClass}">${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}</div></div>`;
+                        break;
+                    case '5_2':
+                        innerGrid = `<div class="w-full h-full grid grid-cols-2 ${gapClass}">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}<div class="grid grid-rows-2 h-full ${gapClass}"><div class="grid grid-cols-2 h-full ${gapClass}">${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}</div>${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}</div></div>`;
+                        break;
+                    case '6_2':
+                        innerGrid = `<div class="w-full h-full grid grid-rows-2 ${gapClass}"><div class="grid grid-cols-2 w-full ${gapClass}">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}<div class="grid grid-rows-2 h-full ${gapClass}">${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}</div></div>${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}</div>`;
+                        break;
+                    case '7_2':
+                        innerGrid = `<div class="w-full h-full grid grid-rows-2 ${gapClass}"><div class="grid grid-cols-4 h-full ${gapClass}"><div class="col-span-1 h-full">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}</div><div class="col-span-1 h-full">${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}</div><div class="col-span-2 h-full">${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}</div></div><div class="grid grid-cols-4 h-full ${gapClass}"><div class="col-span-2 h-full">${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}</div><div class="col-span-1 h-full">${renderSlotHTML(spreadIdx, side, 4, s[4], isThumbnail)}</div><div class="col-span-1 h-full">${renderSlotHTML(spreadIdx, side, 5, s[5], isThumbnail)}</div></div></div>`;
+                        break;
+                    case '8_2':
+                    case '9_2':
+                        innerGrid = `<div class="w-full h-full grid grid-cols-5 ${gapClass}"><div class="col-span-3 grid grid-rows-5 h-full ${gapClass}"><div class="row-span-3 h-full">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}</div><div class="row-span-2 grid grid-cols-2 h-full ${gapClass}">${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}</div></div><div class="col-span-2 h-full">${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}</div></div>`;
+                        break;
+                    case '10_2':
+                        innerGrid = `<div class="w-full h-full grid grid-cols-2 grid-rows-2 ${gapClass}">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}</div>`;
+                        break;
+                    case '11_2':
+                        innerGrid = `<div class="w-full h-full grid grid-cols-3 ${gapClass}"><div class="col-span-2 h-full">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}</div><div class="col-span-1 grid grid-rows-3 h-full ${gapClass}">${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}</div></div>`;
+                        break;
+                    case '1_2':
+                    default:
+                        innerGrid = `<div class="w-full h-full">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}</div>`;
+                        break;
+                }
+            } else {
+                switch (pane.layout) {
+                    case '2_2':
+                        innerGrid = `<div class="w-full h-full grid grid-cols-2 ${gapClass}">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}</div>`;
+                        break;
+                    case '3_2':
+                        innerGrid = `<div class="w-full h-full grid grid-cols-2 ${gapClass}">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}<div class="grid grid-rows-2 h-full ${gapClass}">${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}</div></div>`;
+                        break;
+                    case '4_2':
+                        innerGrid = `<div class="w-full h-full grid grid-cols-2 ${gapClass}"><div class="grid grid-rows-2 h-full ${gapClass}">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}</div>${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}</div>`;
+                        break;
+                    case '5_2':
+                        innerGrid = `<div class="w-full h-full grid grid-cols-2 ${gapClass}">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}<div class="grid grid-rows-2 h-full ${gapClass}"><div class="grid grid-cols-2 h-full ${gapClass}">${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}</div>${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}</div></div>`;
+                        break;
+                    case '6_2':
+                        innerGrid = `<div class="w-full h-full grid grid-cols-2 ${gapClass}">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}<div class="grid grid-rows-2 h-full ${gapClass}">${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}<div class="grid grid-cols-2 h-full ${gapClass}">${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}</div></div></div>`;
+                        break;
+                    case '7_2':
+                        innerGrid = `<div class="w-full h-full grid grid-rows-2 ${gapClass}"><div class="grid grid-cols-4 h-full ${gapClass}"><div class="col-span-1 h-full">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}</div><div class="col-span-1 h-full">${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}</div><div class="col-span-2 h-full">${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}</div></div><div class="grid grid-cols-4 h-full ${gapClass}"><div class="col-span-2 h-full">${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}</div><div class="col-span-1 h-full">${renderSlotHTML(spreadIdx, side, 4, s[4], isThumbnail)}</div><div class="col-span-1 h-full">${renderSlotHTML(spreadIdx, side, 5, s[5], isThumbnail)}</div></div></div>`;
+                        break;
+                    case '8_2':
+                    case '9_2':
+                        innerGrid = `<div class="w-full h-full grid grid-cols-5 ${gapClass}"><div class="col-span-3 grid grid-rows-5 h-full ${gapClass}"><div class="row-span-3 h-full">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}</div><div class="row-span-2 grid grid-cols-2 h-full ${gapClass}">${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}</div></div><div class="col-span-2 h-full">${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}</div></div>`;
+                        break;
+                    case '10_2':
+                        innerGrid = `<div class="w-full h-full grid grid-cols-2 grid-rows-2 ${gapClass}">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}</div>`;
+                        break;
+                    case '11_2':
+                        innerGrid = `<div class="w-full h-full grid grid-cols-3 ${gapClass}"><div class="col-span-2 h-full">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}</div><div class="col-span-1 grid grid-rows-3 h-full ${gapClass}">${renderSlotHTML(spreadIdx, side, 1, s[1], isThumbnail)}${renderSlotHTML(spreadIdx, side, 2, s[2], isThumbnail)}${renderSlotHTML(spreadIdx, side, 3, s[3], isThumbnail)}</div></div>`;
+                        break;
+                    case '1_2':
+                    default:
+                        innerGrid = `<div class="w-full h-full">${renderSlotHTML(spreadIdx, side, 0, s[0], isThumbnail)}</div>`;
+                        break;
+                }
             }
 
             return `
@@ -2259,37 +2308,35 @@
             `;
         }
 
-        function renderSidebarLayouts() {
-            const sp = bookSpreads[currentSpreadIdx];
-            const pane = sp?.[activeSide];
-            const currentLayoutKey = pane && !pane.blank ? pane.layout : '';
+function renderSidebarLayouts() {
+    const sp = bookSpreads[currentSpreadIdx];
+    const pane = sp?.[activeSide];
+    const currentLayoutKey = pane && !pane.blank ? pane.layout : '';
 
-            document.getElementById('sidebar-layouts-grid').innerHTML = LAYOUT_OPTIONS.map(opt => {
-                const isSelected = currentLayoutKey === opt.key;
-                return `
-                    <button
-                        type="button"
-                        ${!pane || pane.blank ? 'disabled' : `
-                            onclick="setPagePaneLayout(${currentSpreadIdx}, '${activeSide}', '${opt.key}')"
-                            ondragover="onSlotDragOver(event)"
-                            ondragleave="onSlotDragLeave(event)"
-                            ondrop="onDropToLayoutCard('${opt.key}', event)"
-                        `}
-                        class="p-2 rounded-sm flex flex-col items-center space-y-1 transition ${
-                            isSelected
-                                ? 'border-2 border-[#927657] bg-[#927657]/15 text-[#927657] ring-2 ring-[#927657]/30 shadow-sm'
-                                : 'border border-gray-200 bg-white text-gray-600 hover:border-[#927657]/60 disabled:opacity-40'
-                        }"
-                    >
-                        <div class="w-12 h-9 p-[3px] bg-white border ${isSelected ? 'border-[#927657]' : 'border-gray-200'} rounded-[2px]">
-                            ${opt.icon}
-                        </div>
-                        <span class="text-[10px] font-bold">${opt.label}</span>
-                    </button>
-                `;
-            }).join('');
-        }
-
+    document.getElementById('sidebar-layouts-grid').innerHTML = LAYOUT_OPTIONS.map(opt => {
+        const isSelected = currentLayoutKey === opt.key;
+        const iconHtml = getLayoutIconForFormat(opt.key, selectedBookFormat);
+        return `
+            <button
+                type="button"
+                ${!pane || pane.blank ? 'disabled' : `
+                    onclick="setPagePaneLayout(${currentSpreadIdx}, '${activeSide}', '${opt.key}')"
+                    ondragover="onSlotDragOver(event)"
+                    ondragleave="onSlotDragLeave(event)"
+                    ondrop="onDropToLayoutCard('${opt.key}', event)"
+                `}
+                class="p-2 rounded-sm flex flex-col items-center space-y-1 transition ${
+                    isSelected
+                        ? 'border-2 border-[#927657] bg-[#927657]/15 text-[#927657] ring-2 ring-[#927657]/30 shadow-sm'
+                        : 'border border-gray-200 bg-white text-gray-600 hover:border-[#927657]/60 disabled:opacity-40'
+                }"
+            >
+                ${iconHtml}
+                <span class="text-[10px] font-bold">${opt.label}</span>
+            </button>
+        `;
+    }).join('');
+}
         function renderSidebarPhotos() {
             document.getElementById('editor-total-photos').innerText = photoAssets.length;
             document.getElementById('editor-sidebar-photos').innerHTML = photoAssets.map((asset, index) => `
@@ -2714,95 +2761,140 @@
         // НОМЫН ЭХ ДУУСГАХ — PDF ФАЙЛ БОЛГОН ТАТАХ
         // ==========================================
         function getLayoutSlotRects(layoutKey, box, gap) {
-            const { x, y, w, h } = box;
-            const halfW = (w - gap) / 2;
-            const halfH = (h - gap) / 2;
+    const { x, y, w, h } = box;
+    const halfW = (w - gap) / 2;
+    const halfH = (h - gap) / 2;
 
-            switch (layoutKey) {
-                case '2_2':
-                    return [
-                        { x, y, w: halfW, h },
-                        { x: x + halfW + gap, y, w: halfW, h }
-                    ];
-                case '3_2':
-                    return [
-                        { x, y, w: halfW, h },
-                        { x: x + halfW + gap, y, w: halfW, h: halfH },
-                        { x: x + halfW + gap, y: y + halfH + gap, w: halfW, h: halfH }
-                    ];
-                case '4_2':
-                    return [
-                        { x, y, w: halfW, h: halfH },
-                        { x, y: y + halfH + gap, w: halfW, h: halfH },
-                        { x: x + halfW + gap, y, w: halfW, h }
-                    ];
-                case '5_2': {
-                    const qW = (halfW - gap) / 2;
-                    return [
-                        { x, y, w: halfW, h },
-                        { x: x + halfW + gap, y, w: qW, h: halfH },
-                        { x: x + halfW + gap + qW + gap, y, w: qW, h: halfH },
-                        { x: x + halfW + gap, y: y + halfH + gap, w: halfW, h: halfH }
-                    ];
-                }
-                case '6_2': {
-                    const qW = (halfW - gap) / 2;
-                    return [
-                        { x, y, w: halfW, h },
-                        { x: x + halfW + gap, y, w: halfW, h: halfH },
-                        { x: x + halfW + gap, y: y + halfH + gap, w: qW, h: halfH },
-                        { x: x + halfW + gap + qW + gap, y: y + halfH + gap, w: qW, h: halfH }
-                    ];
-                }
-                case '7_2': {
-                    const col1W = (w - gap * 3) / 4;
-                    const col2W = col1W * 2 + gap;
-                    return [
-                        { x, y, w: col1W, h: halfH },
-                        { x: x + col1W + gap, y, w: col1W, h: halfH },
-                        { x: x + (col1W + gap) * 2, y, w: col2W, h: halfH },
-                        { x, y: y + halfH + gap, w: col2W, h: halfH },
-                        { x: x + col2W + gap, y: y + halfH + gap, w: col1W, h: halfH },
-                        { x: x + col2W + gap + col1W + gap, y: y + halfH + gap, w: col1W, h: halfH }
-                    ];
-                }
-                case '8_2':
-                case '9_2': {
-                    const leftW = ((w - gap) * 3) / 5;
-                    const rightW = ((w - gap) * 2) / 5;
-                    const topH = ((h - gap) * 3) / 5;
-                    const botH = ((h - gap) * 2) / 5;
-                    const botSubW = (leftW - gap) / 2;
-                    return [
-                        { x, y, w: leftW, h: topH },
-                        { x, y: y + topH + gap, w: botSubW, h: botH },
-                        { x: x + botSubW + gap, y: y + topH + gap, w: botSubW, h: botH },
-                        { x: x + leftW + gap, y, w: rightW, h }
-                    ];
-                }
-                case '10_2':
-                    return [
-                        { x, y, w: halfW, h: halfH },
-                        { x: x + halfW + gap, y, w: halfW, h: halfH },
-                        { x, y: y + halfH + gap, w: halfW, h: halfH },
-                        { x: x + halfW + gap, y: y + halfH + gap, w: halfW, h: halfH }
-                    ];
-                case '11_2': {
-                    const bigW = ((w - gap) * 2) / 3;
-                    const smallW = (w - gap) / 3;
-                    const rowH = (h - gap * 2) / 3;
-                    return [
-                        { x, y, w: bigW, h },
-                        { x: x + bigW + gap, y, w: smallW, h: rowH },
-                        { x: x + bigW + gap, y: y + rowH + gap, w: smallW, h: rowH },
-                        { x: x + bigW + gap, y: y + (rowH + gap) * 2, w: smallW, h: rowH }
-                    ];
-                }
-                case '1_2':
-                default:
-                    return [{ x, y, w, h }];
+    if (selectedBookFormat === 'portrait') {
+        switch (layoutKey) {
+            case '2_2':
+                return [{ x, y, w, h: halfH }, { x, y: y + halfH + gap, w, h: halfH }];
+            case '3_2':
+                return [{ x, y, w, h: halfH }, { x, y: y + halfH + gap, w: halfW, h: halfH }, { x: x + halfW + gap, y: y + halfH + gap, w: halfW, h: halfH }];
+            case '4_2':
+                return [{ x, y, w: halfW, h: halfH }, { x: x + halfW + gap, y, w: halfW, h: halfH }, { x, y: y + halfH + gap, w, h: halfH }];
+            case '5_2': {
+                const qH = (halfH - gap) / 2;
+                return [{ x, y, w, h: halfH }, { x, y: y + halfH + gap, w: halfW, h: qH }, { x, y: y + halfH + gap + qH + gap, w: halfW, h: qH }, { x: x + halfW + gap, y: y + halfH + gap, w: halfW, h: halfH }];
             }
+            case '6_2': {
+                const qH = (halfH - gap) / 2;
+                return [{ x, y, w: halfW, h: halfH }, { x: x + halfW + gap, y, w: halfW, h: qH }, { x: x + halfW + gap, y: y + qH + gap, w: halfW, h: qH }, { x, y: y + halfH + gap, w, h: halfH }];
+            }
+            case '7_2': {
+                const row1H = (h - gap * 3) / 4;
+                const row2H = row1H * 2 + gap;
+                return [{ x, y, w: halfW, h: row1H }, { x, y: y + row1H + gap, w: halfW, h: row1H }, { x, y: y + (row1H + gap) * 2, w: halfW, h: row2H }, { x: x + halfW + gap, y, w: halfW, h: row2H }, { x: x + halfW + gap, y: y + row2H + gap, w: halfW, h: row1H }, { x: x + halfW + gap, y: y + row2H + gap + row1H + gap, w: halfW, h: row1H }];
+            }
+            case '8_2':
+            case '9_2': {
+                const topH = ((h - gap) * 3) / 5;
+                const botH = ((h - gap) * 2) / 5;
+                const leftW = ((w - gap) * 3) / 5;
+                const rightW = ((w - gap) * 2) / 5;
+                const rSubH = (topH - gap) / 2;
+                return [{ x, y, w: leftW, h: topH }, { x: x + leftW + gap, y, w: rightW, h: rSubH }, { x: x + leftW + gap, y: y + rSubH + gap, w: rightW, h: rSubH }, { x, y: y + topH + gap, w, h: botH }];
+            }
+            case '10_2':
+                return [{ x, y, w: halfW, h: halfH }, { x: x + halfW + gap, y, w: halfW, h: halfH }, { x, y: y + halfH + gap, w: halfW, h: halfH }, { x: x + halfW + gap, y: y + halfH + gap, w: halfW, h: halfH }];
+            case '11_2': {
+                const bigH = ((h - gap) * 2) / 3;
+                const smallH = (h - gap) / 3;
+                const colW = (w - gap * 2) / 3;
+                return [{ x, y, w, h: bigH }, { x, y: y + bigH + gap, w: colW, h: smallH }, { x: x + colW + gap, y: y + bigH + gap, w: colW, h: smallH }, { x: x + (colW + gap) * 2, y: y + bigH + gap, w: colW, h: smallH }];
+            }
+            case '1_2':
+            default:
+                return [{ x, y, w, h }];
         }
+    }
+
+    if (selectedBookFormat === 'square') {
+        switch (layoutKey) {
+            case '2_2':
+                return [{ x, y, w: halfW, h }, { x: x + halfW + gap, y, w: halfW, h }];
+            case '3_2':
+                return [{ x, y, w: halfW, h }, { x: x + halfW + gap, y, w: halfW, h: halfH }, { x: x + halfW + gap, y: y + halfH + gap, w: halfW, h: halfH }];
+            case '4_2':
+                return [{ x, y, w, h: halfH }, { x, y: y + halfH + gap, w: halfW, h: halfH }, { x: x + halfW + gap, y: y + halfH + gap, w: halfW, h: halfH }];
+            case '5_2': {
+                const qW = (halfW - gap) / 2;
+                return [{ x, y, w: halfW, h }, { x: x + halfW + gap, y, w: qW, h: halfH }, { x: x + halfW + gap + qW + gap, y, w: qW, h: halfH }, { x: x + halfW + gap, y: y + halfH + gap, w: halfW, h: halfH }];
+            }
+            case '6_2': {
+                const qH = (halfH - gap) / 2;
+                return [{ x, y, w: halfW, h: halfH }, { x: x + halfW + gap, y, w: halfW, h: qH }, { x: x + halfW + gap, y: y + qH + gap, w: halfW, h: qH }, { x, y: y + halfH + gap, w, h: halfH }];
+            }
+            case '7_2': {
+                const col1W = (w - gap * 3) / 4;
+                const col2W = col1W * 2 + gap;
+                return [{ x, y, w: col1W, h: halfH }, { x: x + col1W + gap, y, w: col1W, h: halfH }, { x: x + (col1W + gap) * 2, y, w: col2W, h: halfH }, { x, y: y + halfH + gap, w: col2W, h: halfH }, { x: x + col2W + gap, y: y + halfH + gap, w: col1W, h: halfH }, { x: x + col2W + gap + col1W + gap, y: y + halfH + gap, w: col1W, h: halfH }];
+            }
+            case '8_2':
+            case '9_2': {
+                const leftW = ((w - gap) * 3) / 5;
+                const rightW = ((w - gap) * 2) / 5;
+                const topH = ((h - gap) * 3) / 5;
+                const botH = ((h - gap) * 2) / 5;
+                const botSubW = (leftW - gap) / 2;
+                return [{ x, y, w: leftW, h: topH }, { x, y: y + topH + gap, w: botSubW, h: botH }, { x: x + botSubW + gap, y: y + topH + gap, w: botSubW, h: botH }, { x: x + leftW + gap, y, w: rightW, h }];
+            }
+            case '10_2':
+                return [{ x, y, w: halfW, h: halfH }, { x: x + halfW + gap, y, w: halfW, h: halfH }, { x, y: y + halfH + gap, w: halfW, h: halfH }, { x: x + halfW + gap, y: y + halfH + gap, w: halfW, h: halfH }];
+            case '11_2': {
+                const bigW = ((w - gap) * 2) / 3;
+                const smallW = (w - gap) / 3;
+                const rowH = (h - gap * 2) / 3;
+                return [{ x, y, w: bigW, h }, { x: x + bigW + gap, y, w: smallW, h: rowH }, { x: x + bigW + gap, y: y + rowH + gap, w: smallW, h: rowH }, { x: x + bigW + gap, y: y + (rowH + gap) * 2, w: smallW, h: rowH }];
+            }
+            case '1_2':
+            default:
+                return [{ x, y, w, h }];
+        }
+    }
+
+    switch (layoutKey) {
+        case '2_2':
+            return [{ x, y, w: halfW, h }, { x: x + halfW + gap, y, w: halfW, h }];
+        case '3_2':
+            return [{ x, y, w: halfW, h }, { x: x + halfW + gap, y, w: halfW, h: halfH }, { x: x + halfW + gap, y: y + halfH + gap, w: halfW, h: halfH }];
+        case '4_2':
+            return [{ x, y, w: halfW, h: halfH }, { x, y: y + halfH + gap, w: halfW, h: halfH }, { x: x + halfW + gap, y, w: halfW, h }];
+        case '5_2': {
+            const qW = (halfW - gap) / 2;
+            return [{ x, y, w: halfW, h }, { x: x + halfW + gap, y, w: qW, h: halfH }, { x: x + halfW + gap + qW + gap, y, w: qW, h: halfH }, { x: x + halfW + gap, y: y + halfH + gap, w: halfW, h: halfH }];
+        }
+        case '6_2': {
+            const qW = (halfW - gap) / 2;
+            return [{ x, y, w: halfW, h }, { x: x + halfW + gap, y, w: halfW, h: halfH }, { x: x + halfW + gap, y: y + halfH + gap, w: qW, h: halfH }, { x: x + halfW + gap + qW + gap, y: y + halfH + gap, w: qW, h: halfH }];
+        }
+        case '7_2': {
+            const col1W = (w - gap * 3) / 4;
+            const col2W = col1W * 2 + gap;
+            return [{ x, y, w: col1W, h: halfH }, { x: x + col1W + gap, y, w: col1W, h: halfH }, { x: x + (col1W + gap) * 2, y, w: col2W, h: halfH }, { x, y: y + halfH + gap, w: col2W, h: halfH }, { x: x + col2W + gap, y: y + halfH + gap, w: col1W, h: halfH }, { x: x + col2W + gap + col1W + gap, y: y + halfH + gap, w: col1W, h: halfH }];
+        }
+        case '8_2':
+        case '9_2': {
+            const leftW = ((w - gap) * 3) / 5;
+            const rightW = ((w - gap) * 2) / 5;
+            const topH = ((h - gap) * 3) / 5;
+            const botH = ((h - gap) * 2) / 5;
+            const botSubW = (leftW - gap) / 2;
+            return [{ x, y, w: leftW, h: topH }, { x, y: y + topH + gap, w: botSubW, h: botH }, { x: x + botSubW + gap, y: y + topH + gap, w: botSubW, h: botH }, { x: x + leftW + gap, y, w: rightW, h }];
+        }
+        case '10_2':
+            return [{ x, y, w: halfW, h: halfH }, { x: x + halfW + gap, y, w: halfW, h: halfH }, { x, y: y + halfH + gap, w: halfW, h: halfH }, { x: x + halfW + gap, y: y + halfH + gap, w: halfW, h: halfH }];
+        case '11_2': {
+            const bigW = ((w - gap) * 2) / 3;
+            const smallW = (w - gap) / 3;
+            const rowH = (h - gap * 2) / 3;
+            return [{ x, y, w: bigW, h }, { x: x + bigW + gap, y, w: smallW, h: rowH }, { x: x + bigW + gap, y: y + rowH + gap, w: smallW, h: rowH }, { x: x + bigW + gap, y: y + (rowH + gap) * 2, w: smallW, h: rowH }];
+        }
+        case '1_2':
+        default:
+            return [{ x, y, w, h }];
+    }
+}
 
         function loadHTMLImage(url) {
             return new Promise((resolve) => {
