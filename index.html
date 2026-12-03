@@ -2114,8 +2114,10 @@ thumbSpreadStyle: 'aspect-ratio: 2 / 1; width: 92px;',
             const s = pane.slots;
 const gapClass = isThumbnail ? 'gap-[2px]' : 'gap-[8px]';
 const { sidePct, topBottomPct } = getPageMarginPercent();
-const bottomPct = Math.min(26, topBottomPct + 0.5);
-const marginStyle = `box-sizing: border-box; padding-top: ${topBottomPct.toFixed(2)}%; padding-bottom: ${bottomPct.toFixed(2)}%; padding-left: ${sidePct.toFixed(2)}%; padding-right: ${sidePct.toFixed(2)}%;`;
+const effectiveSidePct = Math.max(sidePct, 4.5);
+const effectiveTopPct = Math.max(topBottomPct, 4.5);
+const effectiveBottomPct = Math.max(topBottomPct, 6.5);
+const marginStyle = `box-sizing: border-box; padding: ${effectiveTopPct.toFixed(2)}% ${effectiveSidePct.toFixed(2)}% ${effectiveBottomPct.toFixed(2)}% ${effectiveSidePct.toFixed(2)}%;`;
 
             let innerGrid = '';
             switch (pane.layout) {
