@@ -795,8 +795,8 @@
                 title: 'PORTRAIT',
                 subtitle: 'БОСОО ХЭЛБЭР',
                 boxClass: 'w-32 h-44',
-           mainSpreadStyle: 'aspect-ratio: 3 / 2; width: auto; height: 100%; max-width: 920px; max-height: calc(100vh - 280px);',
-thumbSpreadStyle: 'aspect-ratio: 3 / 2; width: 78px;',
+                mainSpreadStyle: 'aspect-ratio: 3 / 2; width: auto; height: 100%; max-width: 920px; max-height: calc(100vh - 280px);',
+                thumbSpreadStyle: 'aspect-ratio: 3 / 2; width: 78px;',
                 sizes: [
                     { label: 'A3 хэмжээ ( 29.7 × 42см )', singleWcm: 29.7, singleHcm: 42 },
                     { label: 'A4 хэмжээ ( 21 × 29.7см )', singleWcm: 21, singleHcm: 29.7 }
@@ -807,8 +807,8 @@ thumbSpreadStyle: 'aspect-ratio: 3 / 2; width: 78px;',
                 title: 'SQUARE',
                 subtitle: 'ДӨРВӨЛЖИН ХЭЛБЭР',
                 boxClass: 'w-36 h-36',
-          mainSpreadStyle: 'aspect-ratio: 2 / 1; width: auto; height: 100%; max-width: 1120px; max-height: calc(100vh - 280px);',
-thumbSpreadStyle: 'aspect-ratio: 2 / 1; width: 92px;',
+                mainSpreadStyle: 'aspect-ratio: 2 / 1; width: auto; height: 100%; max-width: 1120px; max-height: calc(100vh - 280px);',
+                thumbSpreadStyle: 'aspect-ratio: 2 / 1; width: 92px;',
                 sizes: [
                     { label: 'Том хэмжээ ( 29 × 29см )', singleWcm: 29, singleHcm: 29 },
                     { label: 'Жижиг хэмжээ ( 20 × 20см )', singleWcm: 20, singleHcm: 20 }
@@ -1480,7 +1480,7 @@ thumbSpreadStyle: 'aspect-ratio: 2 / 1; width: 92px;',
             photoAssets.forEach((asset, index) => {
                 html += `
                     <div class="relative group h-24 bg-white rounded-sm overflow-hidden border border-gray-200 shadow-sm">
-                        <img src="${asset.url}" decoding="async" class="w-full h-full object-cover">
+                        <img src="${asset.url}" decoding="async" class="w-full h-full object-contain bg-gray-50">
                         <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
                             <button onclick="removeUploadedFile(${index})" type="button" class="text-white hover:text-red-400 p-1.5 bg-black/50 rounded-full" title="Устгах">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2026,6 +2026,7 @@ thumbSpreadStyle: 'aspect-ratio: 2 / 1; width: 92px;',
             }
         }
 
+        // Зургийг нүдэн дотор бүтэн харагдуулах (object-contain)
         function renderSlotHTML(spreadIdx, side, slotIdx, slot, isThumbnail = false) {
             const safeSlot = slot || makeImageSlot(null);
             const photo = safeSlot.photoId ? getPhotoById(safeSlot.photoId) : null;
@@ -2049,7 +2050,7 @@ thumbSpreadStyle: 'aspect-ratio: 2 / 1; width: 92px;',
                         ondragleave="onSlotDragLeave(event)"
                         ondrop="onDropToSlot(${spreadIdx}, '${side}', ${slotIdx}, event)"
                     ` : ''}
-                    class="relative w-full h-full bg-[#111111] overflow-hidden flex items-center justify-center transition group/slot ${
+                    class="relative w-full h-full ${photo ? 'bg-white' : 'bg-[#111111]'} overflow-hidden flex items-center justify-center transition group/slot ${
                         !isThumbnail ? 'cursor-pointer hover:ring-2 hover:ring-inset hover:ring-[#927657]/70' : ''
                     } ${isSlotSelected ? 'ring-2 ring-inset ring-[#927657]' : ''}"
                 >
@@ -2088,7 +2089,7 @@ thumbSpreadStyle: 'aspect-ratio: 2 / 1; width: 92px;',
                                 ondragstart="onDragStartFromSlot(${spreadIdx}, '${side}', ${slotIdx}, '${photo.id}', event)"
                                 ondragend="onDragEnd(event)"
                             ` : ''}
-                            class="w-full h-full object-cover ${!isThumbnail ? 'cursor-move' : ''} select-none"
+                            class="w-full h-full object-contain ${!isThumbnail ? 'cursor-move' : ''} select-none"
                         >
                     ` : `
                         <span class="${isThumbnail ? 'text-[5px]' : 'text-[10px]'} text-gray-300 font-medium px-1 text-center pointer-events-none select-none">
@@ -2112,12 +2113,12 @@ thumbSpreadStyle: 'aspect-ratio: 2 / 1; width: 92px;',
             }
 
             const s = pane.slots;
-const gapClass = isThumbnail ? 'gap-[2px]' : 'gap-[8px]';
-const { sidePct, topBottomPct } = getPageMarginPercent();
-const effectiveSidePct = Math.max(sidePct, 4.5);
-const effectiveTopPct = Math.max(topBottomPct, 4.5);
-const effectiveBottomPct = Math.max(topBottomPct, 6.5);
-const marginStyle = `box-sizing: border-box; padding: ${effectiveTopPct.toFixed(2)}% ${effectiveSidePct.toFixed(2)}% ${effectiveBottomPct.toFixed(2)}% ${effectiveSidePct.toFixed(2)}%;`;
+            const gapClass = isThumbnail ? 'gap-[2px]' : 'gap-[8px]';
+            const { sidePct, topBottomPct } = getPageMarginPercent();
+            const effectiveSidePct = Math.max(sidePct, 4.5);
+            const effectiveTopPct = Math.max(topBottomPct, 4.5);
+            const effectiveBottomPct = Math.max(topBottomPct, 6.5);
+            const marginStyle = `box-sizing: border-box; padding: ${effectiveTopPct.toFixed(2)}% ${effectiveSidePct.toFixed(2)}% ${effectiveBottomPct.toFixed(2)}% ${effectiveSidePct.toFixed(2)}%;`;
 
             let innerGrid = '';
             switch (pane.layout) {
@@ -2156,10 +2157,10 @@ const marginStyle = `box-sizing: border-box; padding: ${effectiveTopPct.toFixed(
             }
 
             return `
-    <div class="w-full h-full bg-white overflow-hidden" style="${marginStyle}">
-        ${innerGrid}
-    </div>
-`;
+                <div class="w-full h-full bg-white overflow-hidden" style="${marginStyle}">
+                    ${innerGrid}
+                </div>
+            `;
         }
 
         function renderSidebarLayouts() {
@@ -2201,7 +2202,7 @@ const marginStyle = `box-sizing: border-box; padding: ${effectiveTopPct.toFixed(
                     ondragend="onDragEnd(event)"
                     class="relative group h-20 bg-gray-100 rounded-sm overflow-hidden border border-gray-200 cursor-grab active:cursor-grabbing"
                 >
-                    <img src="${asset.url}" decoding="async" class="w-full h-full object-cover select-none">
+                    <img src="${asset.url}" decoding="async" class="w-full h-full object-contain bg-white select-none">
                     <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
                         <button onclick="removeEditorPhoto(${index})" type="button" class="text-white hover:text-red-400 p-1 bg-black/50 rounded-full" title="Устгах">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2673,13 +2674,14 @@ const marginStyle = `box-sizing: border-box; padding: ${effectiveTopPct.toFixed(
             });
         }
 
+        // PDF дээр зургийг огтлолгүй бүтэн багтааж зурах
         function drawSlotToCanvas(ctx, rect, slot, imgEl) {
             ctx.save();
             ctx.beginPath();
             ctx.rect(rect.x, rect.y, rect.w, rect.h);
             ctx.clip();
 
-            ctx.fillStyle = '#111111';
+            ctx.fillStyle = '#ffffff';
             ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
 
             if (imgEl && imgEl.naturalWidth > 0 && imgEl.naturalHeight > 0) {
@@ -2692,11 +2694,11 @@ const marginStyle = `box-sizing: border-box; padding: ${effectiveTopPct.toFixed(
 
                 let baseW, baseH;
                 if (imgRatio > slotRatio) {
-                    baseH = rect.h;
-                    baseW = rect.h * imgRatio;
-                } else {
                     baseW = rect.w;
                     baseH = rect.w / imgRatio;
+                } else {
+                    baseH = rect.h;
+                    baseW = rect.h * imgRatio;
                 }
 
                 const drawW = baseW * zoomScale;
