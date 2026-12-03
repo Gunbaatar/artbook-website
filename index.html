@@ -102,9 +102,9 @@
                     </div>
                 </div>
                 
-                <!-- Нэвтрэх товч -->
+                <!-- Нэвтрэх товч (Шууд хэрэглэгчийн мэдээлэл рүү орно) -->
                 <div id="login-btn-container">
-                   <button onclick="directLoginAndOpenProfile(event)" class="nav-item-link text-[11px] sm:text-xs font-semibold text-gray-700 hover:text-[#927657] transition-colors flex items-center space-x-1">
+                    <button onclick="directLoginAndOpenProfile(event)" class="nav-item-link text-[11px] sm:text-xs font-semibold text-gray-700 hover:text-[#927657] transition-colors flex items-center space-x-1">
                         <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
                         </svg>
@@ -615,27 +615,27 @@
         <h2 id="dashboard-title" class="text-2xl font-bold text-gray-900">Хэрэглэгчийн мэдээлэл</h2>
         
         <div id="profile-section" class="bg-white p-6 sm:p-8 rounded-sm shadow-md border border-gray-200">
-    <h3 class="text-lg font-semibold mb-2 text-black">Хэрэглэгчийн мэдээлэл</h3>
-    <form id="profile-form" onsubmit="saveProfile(event)" class="space-y-6">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">Хэрэглэгчийн нэр</label>
-                <input type="text" id="userName" required class="w-full border border-gray-300 rounded-sm p-2.5 text-sm focus:outline-none focus:border-[#927657]">
-            </div>
-            <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">Gmail</label>
-                <input type="email" id="userGmail" required placeholder="name@gmail.com" class="w-full border border-gray-300 rounded-sm p-2.5 text-sm focus:outline-none focus:border-[#927657]">
-            </div>
-            <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">Утасны дугаар</label>
-                <input type="tel" id="phone" required class="w-full border border-gray-300 rounded-sm p-2.5 text-sm focus:outline-none focus:border-[#927657]">
-            </div>
+            <h3 class="text-lg font-semibold mb-2 text-black">Хувийн мэдээллээ гүйцээх</h3>
+            <form id="profile-form" onsubmit="saveProfile(event)" class="space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-1">Хэрэглэгчийн нэр</label>
+                        <input type="text" id="userName" required class="w-full border border-gray-300 rounded-sm p-2.5 text-sm focus:outline-none focus:border-[#927657]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-1">Gmail</label>
+                        <input type="email" id="userGmail" required placeholder="name@gmail.com" class="w-full border border-gray-300 rounded-sm p-2.5 text-sm focus:outline-none focus:border-[#927657]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-1">Утасны дугаар</label>
+                        <input type="tel" id="phone" required class="w-full border border-gray-300 rounded-sm p-2.5 text-sm focus:outline-none focus:border-[#927657]">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-[#927657] text-white font-medium py-3.5 rounded-sm hover:bg-opacity-90 transition text-sm">
+                    Мэдээлэл хадгалах
+                </button>
+            </form>
         </div>
-        <button type="submit" class="w-full bg-[#927657] text-white font-medium py-3.5 rounded-sm hover:bg-opacity-90 transition text-sm">
-            Мэдээлэл хадгалах
-        </button>
-    </form>
-</div>
 
         <div id="orders-section" style="display: none;" class="bg-white p-6 sm:p-8 rounded-sm shadow-md border border-gray-200">
             <h3 class="text-lg font-semibold mb-4 text-black">Миний захиалгууд</h3>
@@ -852,32 +852,32 @@
             let inner = '';
             switch (layoutKey) {
                 case '2_2':
-                    inner = `<div class="w-full h-full grid grid-cols-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div>`;
+                    inner = `<div class="w-full h-full grid grid-cols-2 gap-[2px] min-h-0"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div>`;
                     break;
                 case '3_2':
-                    inner = `<div class="w-full h-full grid grid-cols-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="grid grid-rows-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div></div>`;
+                    inner = `<div class="w-full h-full grid grid-cols-2 gap-[2px] min-h-0"><div class="bg-[#111111]"></div><div class="grid grid-rows-2 gap-[2px] min-h-0"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div></div>`;
                     break;
                 case '4_2':
-                    inner = `<div class="w-full h-full grid grid-cols-2 gap-[2px]"><div class="grid grid-rows-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div><div class="bg-[#111111]"></div></div>`;
+                    inner = `<div class="w-full h-full grid grid-cols-2 gap-[2px] min-h-0"><div class="grid grid-rows-2 gap-[2px] min-h-0"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div><div class="bg-[#111111]"></div></div>`;
                     break;
                 case '5_2':
-                    inner = `<div class="w-full h-full grid grid-cols-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="grid grid-rows-2 gap-[2px]"><div class="grid grid-cols-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div><div class="bg-[#111111]"></div></div></div>`;
+                    inner = `<div class="w-full h-full grid grid-cols-2 gap-[2px] min-h-0"><div class="bg-[#111111]"></div><div class="grid grid-rows-2 gap-[2px] min-h-0"><div class="grid grid-cols-2 gap-[2px] min-h-0"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div><div class="bg-[#111111]"></div></div></div>`;
                     break;
                 case '6_2':
-                    inner = `<div class="w-full h-full grid grid-cols-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="grid grid-rows-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="grid grid-cols-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div></div></div>`;
+                    inner = `<div class="w-full h-full grid grid-cols-2 gap-[2px] min-h-0"><div class="bg-[#111111]"></div><div class="grid grid-rows-2 gap-[2px] min-h-0"><div class="bg-[#111111]"></div><div class="grid grid-cols-2 gap-[2px] min-h-0"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div></div></div>`;
                     break;
                 case '7_2':
-                    inner = `<div class="w-full h-full grid grid-rows-2 gap-[2px]"><div class="grid grid-cols-4 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div><div class="col-span-2 bg-[#111111]"></div></div><div class="grid grid-cols-4 gap-[2px]"><div class="col-span-2 bg-[#111111]"></div><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div></div>`;
+                    inner = `<div class="w-full h-full grid grid-rows-2 gap-[2px] min-h-0"><div class="grid grid-cols-4 gap-[2px] min-h-0"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div><div class="col-span-2 bg-[#111111]"></div></div><div class="grid grid-cols-4 gap-[2px] min-h-0"><div class="col-span-2 bg-[#111111]"></div><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div></div>`;
                     break;
                 case '8_2':
                 case '9_2':
-                    inner = `<div class="w-full h-full grid grid-cols-5 gap-[2px]"><div class="col-span-3 grid grid-rows-5 gap-[2px]"><div class="row-span-3 bg-[#111111]"></div><div class="row-span-2 grid grid-cols-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div></div><div class="col-span-2 bg-[#111111]"></div></div>`;
+                    inner = `<div class="w-full h-full grid grid-cols-5 gap-[2px] min-h-0"><div class="col-span-3 grid grid-rows-5 gap-[2px] min-h-0"><div class="row-span-3 bg-[#111111]"></div><div class="row-span-2 grid grid-cols-2 gap-[2px] min-h-0"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div></div><div class="col-span-2 bg-[#111111]"></div></div>`;
                     break;
                 case '10_2':
-                    inner = `<div class="w-full h-full grid grid-cols-2 grid-rows-2 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div>`;
+                    inner = `<div class="w-full h-full grid grid-cols-2 grid-rows-2 gap-[2px] min-h-0"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div>`;
                     break;
                 case '11_2':
-                    inner = `<div class="w-full h-full grid grid-cols-3 gap-[2px]"><div class="col-span-2 bg-[#111111]"></div><div class="col-span-1 grid grid-rows-3 gap-[2px]"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div></div>`;
+                    inner = `<div class="w-full h-full grid grid-cols-3 gap-[2px] min-h-0"><div class="col-span-2 bg-[#111111]"></div><div class="col-span-1 grid grid-rows-3 gap-[2px] min-h-0"><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div><div class="bg-[#111111]"></div></div></div>`;
                     break;
                 case '1_2':
                 default:
@@ -1210,7 +1210,7 @@
         }
 
         function switchContent(type, e) {
-            if(e) e.preventDefault();
+            if (e) e.preventDefault();
             const img = document.getElementById('main-image');
             const title = document.getElementById('main-title');
             const subtitle = document.getElementById('main-subtitle');
@@ -1236,7 +1236,7 @@
         }
 
         function switchProduct(productKey, e) {
-            if(e) e.preventDefault();
+            if (e) e.preventDefault();
             selectedCurrentProduct = '';
             const img = document.getElementById('main-image');
             const title = document.getElementById('main-title');
@@ -1299,7 +1299,7 @@
             document.getElementById('editor-page').style.display = 'none';
         }
 
-      function handleActionBtn(e) {
+        function handleActionBtn(e) {
             e.preventDefault();
             if (!isLoggedIn) {
                 directLoginAndOpenProfile();
@@ -1320,7 +1320,7 @@
         }
 
         function toggleUploadModal(e) {
-            if(e) e.preventDefault();
+            if (e) e.preventDefault();
             const uploadModal = document.getElementById('upload-modal');
             uploadModal.style.display = (uploadModal.style.display === 'flex') ? 'none' : 'flex';
         }
@@ -2026,7 +2026,7 @@
             }
         }
 
-        // Зургийг нүдэн дотор бүтэн харагдуулах (object-contain)
+        // Зургийг нүдэн дотор тааруулж дүүргэх (object-cover)
         function renderSlotHTML(spreadIdx, side, slotIdx, slot, isThumbnail = false) {
             const safeSlot = slot || makeImageSlot(null);
             const photo = safeSlot.photoId ? getPhotoById(safeSlot.photoId) : null;
@@ -2089,7 +2089,7 @@
                                 ondragstart="onDragStartFromSlot(${spreadIdx}, '${side}', ${slotIdx}, '${photo.id}', event)"
                                 ondragend="onDragEnd(event)"
                             ` : ''}
-                           class="w-full h-full object-cover ${!isThumbnail ? 'cursor-move' : ''} select-none"
+                            class="w-full h-full object-cover ${!isThumbnail ? 'cursor-move' : ''} select-none"
                         >
                     ` : `
                         <span class="${isThumbnail ? 'text-[5px]' : 'text-[10px]'} text-gray-300 font-medium px-1 text-center pointer-events-none select-none">
@@ -2748,7 +2748,7 @@
             });
         }
 
-        // PDF дээр зургийг огтлолгүй бүтэн багтааж зурах
+        // PDF дээр зургийг нүдэндээ тааруулж дүүргэж зурах (cover)
         function drawSlotToCanvas(ctx, rect, slot, imgEl) {
             ctx.save();
             ctx.beginPath();
@@ -2782,6 +2782,7 @@
 
                 ctx.drawImage(imgEl, drawX, drawY, drawW, drawH);
             }
+
             ctx.restore();
         }
 
@@ -3081,21 +3082,37 @@
         }
 
         function toggleLoginModal(e) {
-            if(e) e.preventDefault();
+            if (e) e.preventDefault();
             const loginModal = document.getElementById('login-modal');
             loginModal.style.display = (loginModal.style.display === 'flex') ? 'none' : 'flex';
         }
 
-        function simulateLogin(provider) {
+        function directLoginAndOpenProfile(e) {
+            if (e) e.preventDefault();
             isLoggedIn = true;
-            toggleLoginModal(); 
+
+            const loginModal = document.getElementById('login-modal');
+            if (loginModal) loginModal.style.display = 'none';
+
+            document.getElementById('login-btn-container')?.classList.add('hidden');
+            document.getElementById('user-menu-container')?.classList.remove('hidden');
+
             showDashboard('profile');
-            document.getElementById('login-btn-container').classList.add('hidden');
-            document.getElementById('user-menu-container').classList.remove('hidden');
+
+            requestAnimationFrame(() => {
+                const profileEl = document.getElementById('profile-section') || document.getElementById('dashboard-page');
+                if (profileEl) {
+                    profileEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        }
+
+        function simulateLogin(provider) {
+            directLoginAndOpenProfile();
         }
 
         function logout(e) {
-            if(e) e.preventDefault();
+            if (e) e.preventDefault();
             isLoggedIn = false;
             goHome(); 
             document.getElementById('login-btn-container').classList.remove('hidden');
@@ -3103,14 +3120,14 @@
         }
 
         function goHome(e) {
-            if(e) e.preventDefault();
+            if (e) e.preventDefault();
             selectedCurrentProduct = '';
             hideAllPages();
             document.getElementById('landing-page').style.display = 'flex';
         }
 
         function showDashboard(tab, e) {
-            if(e) e.preventDefault();
+            if (e) e.preventDefault();
             hideAllPages();
             
             const title = document.getElementById('dashboard-title');
@@ -3132,8 +3149,26 @@
 
         function saveProfile(e) {
             e.preventDefault();
-            alert('Мэдээлэл амжилттай хадгалагдлаа!');
+            const userName = document.getElementById('userName')?.value.trim() || '';
+            const userGmail = document.getElementById('userGmail')?.value.trim() || '';
+            const phone = document.getElementById('phone')?.value.trim() || '';
+            try {
+                localStorage.setItem('kidart_profile', JSON.stringify({ userName, userGmail, phone }));
+            } catch (_) {}
+            alert('Хэрэглэгчийн мэдээлэл амжилттай хадгалагдлаа!');
         }
+
+        // Хадгалсан хэрэглэгчийн мэдээллийг хуудас ачаалахад сэргээх
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                const saved = JSON.parse(localStorage.getItem('kidart_profile') || 'null');
+                if (saved) {
+                    if (document.getElementById('userName')) document.getElementById('userName').value = saved.userName || '';
+                    if (document.getElementById('userGmail')) document.getElementById('userGmail').value = saved.userGmail || '';
+                    if (document.getElementById('phone')) document.getElementById('phone').value = saved.phone || '';
+                }
+            } catch (_) {}
+        });
     </script>
     
     <!-- ФУТЕР ХЭСЭГ -->
